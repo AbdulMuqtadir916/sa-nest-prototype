@@ -1,0 +1,100 @@
+/* Shared layout for every role's Home. Arc components bring their own styles; these only arrange them and apply SA Nest density. */
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+/* Arc MetricCard, compacted to the SA Nest density (DESIGN.md §3) and given the hover lift for clickable cards. */
+.kpis > article { display: flex; flex-direction: column; padding: 14px 16px; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard), transform var(--duration-standard) var(--ease-standard); }
+.kpis > article:hover { border-color: var(--border-strong); box-shadow: var(--shadow-raised); transform: translateY(-1px); }
+.kpis > article > div:first-child { margin-bottom: 14px; }
+.kpis > article > div:first-child span { color: var(--foreground); font-weight: 500; }
+.kpis > article > p { margin-top: 6px; font-size: 12px; }
+.coverage, .split { margin-top: 10px; }
+/* Coverage is good news: green fill, hatched remainder for what is missing. */
+.coverage, .facilityBar { --progress-fill: var(--scope-2); --radius-bar: 4px; }
+.split { display: flex; height: 7px; overflow: hidden; border-radius: var(--radius-bar); background: var(--surface-muted); }
+.split span { display: block; height: 100%; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; }
+.open { width: 30px; min-height: 30px; padding: 0; }
+
+.todos { margin: 0; padding: 0; list-style: none; }
+.todo { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-subtle); font-size: 13.5px; }
+.todo:first-child { padding-top: 0; border-top: 0; }
+.todoIcon { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border-radius: var(--radius-control); }
+.todoIcon[data-tone="warning"] { background: color-mix(in oklab, var(--warning) 12%, transparent); color: var(--warning); }
+.todoIcon[data-tone="info"] { background: var(--accent-subtle); color: var(--accent); }
+.todoIcon[data-tone="success"] { background: color-mix(in oklab, var(--success) 11%, transparent); color: var(--success); }
+.todoText { flex: 1; min-width: 0; color: var(--foreground); }
+.todoText small { display: block; color: var(--text-muted); font-size: 12px; }
+
+.below { margin-top: 12px; }
+.facilityList { margin: 0; padding: 0; list-style: none; }
+.facility { display: grid; grid-template-columns: minmax(0, 1fr) 160px 64px; align-items: center; gap: 14px; padding: 8px 10px; border-radius: var(--radius-control); }
+.facility:hover { background: var(--surface-muted); }
+.facilityText b { display: block; color: var(--foreground); font-size: 13.5px; font-weight: 500; }
+.facilityText small { color: var(--text-muted); font-size: 12px; }
+.count { color: var(--foreground); font-size: 13px; text-align: right; }
+
+.kpis3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* CXO: where emissions come from */
+.rankList { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rankList li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(60px, 1.2fr) 92px; align-items: center; gap: 12px; font-size: 13.5px; }
+.rankName { overflow: hidden; color: var(--foreground); text-overflow: ellipsis; white-space: nowrap; }
+.rankBar { height: 7px; overflow: hidden; border-radius: var(--radius-bar); background: var(--surface-muted); }
+.rankBar span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.rankValue { color: var(--foreground); text-align: right; }
+.rankValue small { margin-left: 6px; color: var(--text-muted); font-size: 12px; }
+
+/* CXO: reports */
+.reportList { margin: 0; padding: 0; list-style: none; }
+.reportList li { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border-subtle); font-size: 13.5px; }
+.reportList li:first-child { padding-top: 0; border-top: 0; }
+.reportIcon { display: grid; flex: none; width: 30px; height: 30px; place-items: center; border-radius: var(--radius-control); background: var(--surface-muted); color: var(--text-secondary); }
+
+/* Manager */
+.owner { flex: none; color: var(--text-secondary); font-size: 12.5px; }
+.note { margin-top: 10px; color: var(--text-muted); font-size: 12px; }
+.cellMain { display: block; color: var(--foreground); font-weight: 500; }
+.cellMain small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+
+/* Engineer checklist */
+.allDone { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius-control); background: color-mix(in oklab, var(--success) 10%, transparent); color: var(--success); font-size: 13.5px; }
+.scopeGroup + .scopeGroup { margin-top: 18px; }
+.scopeTitle { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; color: var(--text-secondary); font-size: 12.5px; font-weight: 500; }
+.scopeTitle i { width: 8px; height: 8px; border-radius: 2px; }
+.sourceList { margin: 0; padding: 0; list-style: none; }
+.sourceRow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 10px; border-top: 1px solid var(--border-subtle); }
+.sourceRow:first-child { border-top: 0; }
+.sourceRow[data-state="open"] { grid-template-columns: minmax(0, 1fr) 180px minmax(0, 220px) auto; }
+.sourceRow[data-state="na"] { color: var(--text-muted); }
+.sourceName { min-width: 0; color: var(--foreground); font-size: 13.5px; font-weight: 500; }
+.sourceRow[data-state="na"] .sourceName { color: var(--text-muted); font-weight: 400; }
+.sourceName small { display: block; color: var(--text-muted); font-size: 12px; font-weight: 400; }
+.meter { margin-left: 8px; padding: 1px 6px; border-radius: var(--radius-tag); background: var(--surface-muted); color: var(--text-secondary); font-size: 11px; font-weight: 400; }
+.entry { display: flex; align-items: center; gap: 8px; }
+.entry > :first-child { flex: 1; min-width: 0; }
+.unit { width: 34px; color: var(--text-muted); font-size: 12.5px; }
+/* Arc Input always shows its label; in a row the source name is the visible label. */
+.hiddenLabel label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hiddenLabel input { text-align: right; font-variant-numeric: tabular-nums; }
+.entryMeta { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+.calc { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.linkButton { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12.5px; cursor: pointer; }
+.linkButton:hover { text-decoration: underline; }
+
+/* Tabs not built yet */
+.holds { display: grid; gap: 6px; margin: 4px 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 13.5px; }
+
+@media (max-width: 760px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpis > article { padding: 12px 14px; }
+  .grid { grid-template-columns: 1fr; gap: 8px; }
+  .hideMobile { display: none; }
+  .facility { grid-template-columns: minmax(0, 1fr) 64px; }
+  .facilityBar { grid-column: 1 / -1; grid-row: 2; }
+  .kpis3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sourceRow[data-state="open"] { grid-template-columns: minmax(0, 1fr) auto; }
+  .sourceRow[data-state="open"] .entry { grid-column: 1; }
+  .rankList li { grid-template-columns: minmax(0, 1fr) 80px; }
+  .rankBar { display: none; }
+}

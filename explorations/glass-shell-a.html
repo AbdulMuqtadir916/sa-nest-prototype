@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SA Nest · Glass shell · option A (tabs in navigation)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Exploration only: visual direction for the SA Nest app shell (DESIGN.md §12–13). Mock data. */
+:root {
+  --ink: #0C1220; --text: #1B2638; --muted: #667085; --line: rgba(12,18,32,.08);
+  --purple: #6542D4; --purple-soft: #EEE8FF; --green: #087154; --green-500: #16A578; --green-soft: #D8F3E8;
+  --amber: #B45309; --amber-soft: #FEF3C7;
+  --canvas: #F3F2F8;
+
+  /* Radius scale: concentric. Inner radius = outer radius - padding. */
+  --r-pill: 999px; --r-input: 12px; --r-inner: 16px; --r-card: 24px; --r-hero: 32px;
+
+  /* Glass */
+  --glass-bg: rgba(255,255,255,.55);
+  --glass-bg-strong: rgba(255,255,255,.78);
+  --glass-border: rgba(255,255,255,.7);
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px rgba(36,24,92,.08);
+  --card: rgba(255,255,255,.82);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 "IBM Plex Sans", system-ui, sans-serif; color: var(--text); background: var(--canvas); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+.glass { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-bg-strong); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Top navigation */
+.topnav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 16px; padding: 14px 28px; transition: padding .3s ease; }
+.topnav.scrolled { padding-block: 10px; background: rgba(243,242,248,.72); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border-bottom: 1px solid rgba(255,255,255,.7); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); font-size: 17px; letter-spacing: -.01em; min-width: 200px; white-space: nowrap; }
+.brand img { width: 32px; height: 32px; border-radius: 10px; mix-blend-mode: multiply; }
+.tabs { margin: 0 auto; display: flex; gap: 4px; padding: 5px; border-radius: var(--r-pill); transition: background .3s ease; }
+.topnav.scrolled .tabs, .topnav.scrolled .tools { background: var(--glass-bg-strong); }
+.tab { padding: 8px 18px; border-radius: var(--r-pill); font-size: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; transition: background .2s, color .2s; }
+.tab:hover { background: rgba(255,255,255,.7); }
+.tab.on { background: var(--ink); color: #fff; }
+.tab svg { width: 16px; height: 16px; }
+.tools { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: var(--r-pill); }
+.icon { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); position: relative; }
+.icon:hover { background: rgba(255,255,255,.8); }
+.icon svg { width: 19px; height: 19px; }
+.dot { position: absolute; top: 9px; right: 10px; width: 7px; height: 7px; border-radius: 50%; background: var(--purple); border: 1.5px solid #fff; }
+.avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); display: grid; place-items: center; font-weight: 600; font-size: 14px; border: 2px solid #fff; box-shadow: 0 4px 14px rgba(36,24,92,.12); }
+.org { display: flex; align-items: center; gap: 8px; padding: 6px 14px 6px 6px; border-radius: var(--r-pill); font-size: 13px; }
+.org .mark { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+
+main { max-width: 1320px; margin: 0 auto; padding: 0 28px 80px; }
+
+/* Hero */
+.hero { position: relative; border-radius: var(--r-hero); min-height: 330px; overflow: hidden; background: #EFEBFA url("assets/data-motif.webp") 62% 55% / cover no-repeat; padding: 34px 36px 120px; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(247,245,253,.96) 0%, rgba(247,245,253,.75) 34%, rgba(247,245,253,0) 62%); }
+.hero > * { position: relative; }
+.date { font-size: 13px; color: var(--muted); }
+h1 { margin: 6px 0 4px; font-size: 44px; line-height: 1.1; font-weight: 500; letter-spacing: -.03em; color: var(--ink); }
+h1 em { font-style: normal; color: var(--purple); }
+.sub { color: var(--muted); max-width: 420px; margin: 0 0 18px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: var(--r-pill); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.period { position: absolute; top: 30px; right: 32px; display: flex; gap: 8px; }
+
+/* KPI glass cards over the hero edge */
+.kpis { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; margin: -96px 20px 0; }
+.kpi { border-radius: var(--r-card); padding: 20px 22px; min-height: 150px; display: flex; flex-direction: column; }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: var(--ink); font-weight: 500; }
+.kpi-top .icon { width: 34px; height: 34px; background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9); }
+.kpi-top .icon svg { width: 16px; height: 16px; }
+.kpi .value { margin-top: auto; font-size: 34px; font-weight: 500; letter-spacing: -.03em; color: var(--ink); line-height: 1.1; }
+.kpi .value small { font-size: 14px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.kpi .meta { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.pill-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: var(--r-pill); margin-left: 6px; vertical-align: 2px; }
+.up { background: var(--amber-soft); color: var(--amber); }
+.ok { background: var(--green-soft); color: var(--green); }
+.bar { height: 8px; border-radius: var(--r-pill); background: rgba(12,18,32,.07); overflow: hidden; margin-top: 10px; display: flex; }
+.bar span { display: block; height: 100%; }
+.hatch { background: repeating-linear-gradient(135deg, rgba(101,66,212,.28) 0 2px, transparent 2px 6px); }
+
+/* Content */
+.grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 16px; margin-top: 16px; }
+.card { background: var(--card); border: 1px solid rgba(255,255,255,.9); border-radius: var(--r-card); padding: 22px 24px; box-shadow: 0 1px 2px rgba(12,18,32,.04); }
+.card h2 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; margin: 0; color: var(--ink); }
+.head { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.head .sp { flex: 1; }
+.seg { display: flex; padding: 4px; border-radius: var(--r-pill); background: rgba(12,18,32,.05); font-size: 13px; }
+.seg button { padding: 5px 12px; border-radius: var(--r-pill); color: var(--muted); }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(12,18,32,.08); }
+.round { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; background: #fff; }
+.round svg { width: 16px; height: 16px; }
+
+.chart { display: flex; align-items: flex-end; gap: 10px; height: 210px; padding-top: 10px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.stack { width: 100%; display: flex; flex-direction: column-reverse; border-radius: 10px; overflow: hidden; }
+.s1 { background: var(--purple); } .s2 { background: var(--green-500); }
+.col.incomplete .stack { outline: 1.5px dashed rgba(101,66,212,.45); outline-offset: 2px; }
+.col.incomplete .s1, .col.incomplete .s2 { opacity: .35; }
+.col label { font-size: 12px; color: var(--muted); }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-top: 14px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.fac { display: grid; grid-template-columns: minmax(0,1fr) 120px 70px; gap: 14px; align-items: center; padding: 12px 14px; border-radius: var(--r-inner); }
+.fac:hover { background: rgba(101,66,212,.05); }
+.fac + .fac { margin-top: 2px; }
+.fac b { font-weight: 500; color: var(--ink); display: block; font-size: 14.5px; }
+.fac small { color: var(--muted); font-size: 12.5px; }
+.fac .bar { margin: 0; }
+.fac .pct { text-align: right; font-size: 13px; color: var(--ink); }
+
+.todo { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.todo:first-of-type { border-top: 0; padding-top: 0; }
+.todo .ti { width: 34px; height: 34px; border-radius: 12px; flex-shrink: 0; display: grid; place-items: center; }
+.todo .ti svg { width: 16px; height: 16px; }
+.todo small { display: block; color: var(--muted); font-size: 12.5px; }
+.btn { padding: 8px 14px; border-radius: var(--r-pill); font-size: 13px; background: var(--ink); color: #fff; white-space: nowrap; margin-left: auto; }
+.btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+
+.note { margin-top: 28px; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+/* Mobile */
+.bottombar { display: none; }
+@media (max-width: 760px) {
+  .topnav { padding: 10px 14px; }
+  .topnav .tabs, .tools .hide-m, .org { display: none; }
+  .topnav { gap: 8px; }
+  .brand { min-width: 0; font-size: 16px; flex: 1 1 auto; }
+  .tools { margin-left: auto; flex-shrink: 0; }
+  .avatar { flex-shrink: 0; width: 40px; height: 40px; }
+  main { padding: 0 14px 110px; }
+  .hero { min-height: 0; padding: 22px 20px 92px; border-radius: 26px; background-position: 70% 50%; }
+  .hero::before { background: linear-gradient(180deg, rgba(247,245,253,.92) 0%, rgba(247,245,253,.7) 100%); }
+  h1 { font-size: 30px; }
+  .sub { font-size: 14px; }
+  .period { position: static; margin-top: 14px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); margin: -70px 8px 0; gap: 10px; }
+  .kpi { min-height: 128px; padding: 14px 16px; border-radius: 20px; }
+  .kpi-top { font-size: 13px; }
+  .kpi-top .icon { display: none; }
+  .kpi .value { font-size: 24px; }
+  .kpi .value small.u { display: block; margin: 2px 0 0; font-size: 12px; }
+  .head { flex-wrap: wrap; }
+  .head .seg { display: none; }
+  .kpi .pill-tag { margin-left: 0; }
+  .chips .chip:nth-child(n+2) { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 18px; border-radius: 22px; }
+  .chart { height: 160px; gap: 6px; }
+  .fac { grid-template-columns: minmax(0,1fr) 70px; }
+  .fac .bar { grid-column: 1 / -1; grid-row: 2; }
+  .bottombar { background: var(--glass-bg-strong); display: flex; position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 30; padding: 6px; border-radius: var(--r-pill); justify-content: space-between; }
+  .bottombar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; padding: 6px 0; border-radius: var(--r-pill); color: var(--muted); }
+  .bottombar button.on { background: var(--ink); color: #fff; }
+  .bottombar svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topnav" id="nav">
+  <div class="brand"><img src="assets/sa-nest-symbol.png" alt="">SA Nest</div>
+  <nav class="tabs glass" aria-label="Main">
+    <button class="tab on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+    <button class="tab">Facilities</button>
+    <button class="tab">Emissions</button>
+    <button class="tab">Reports</button>
+  </nav>
+  <div class="tools glass">
+    <div class="org"><span class="mark">QH</span>Qatar Hotel Group
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+    <button class="icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="icon" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+    <button class="icon hide-m" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="avatar">OH</div>
+</header>
+
+<main>
+  <section class="hero" aria-label="Summary">
+    <div class="date">Saturday, 28 November 2026</div>
+    <h1>Good morning, <em>Omar</em></h1>
+    <p class="sub">Qatar Hotel Group · November is 77% collected. Two facilities still need data.</p>
+    <div class="chips">
+      <span class="chip glass"><i style="background:var(--green-500)"></i><span class="num">24 of 31</span> sources submitted</span>
+      <span class="chip glass"><i style="background:var(--amber)"></i>Due in 12 days</span>
+      <span class="chip glass"><i style="background:var(--purple)"></i>4 need action</span>
+    </div>
+    <div class="period">
+      <span class="chip glass">November 2026
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+    </div>
+  </section>
+
+  <section class="kpis" aria-label="Key numbers">
+    <article class="kpi glass">
+      <div class="kpi-top">November emissions <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">1,286.4<small class="u">tCO₂e</small></div>
+      <div class="meta">Based on 24 of 31 sources</div>
+    </article>
+    <article class="kpi glass">
+      <div class="kpi-top">Year to date <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">13,902<small class="u">tCO₂e</small><span class="pill-tag up">+4.1%</span></div>
+      <div class="meta">FY 2026 vs same months of 2025</div>
+    </article>
+    <article class="kpi glass">
+      <div class="kpi-top">Data coverage <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">77%<span class="pill-tag ok">on track</span></div>
+      <div class="bar"><span style="width:77%;background:var(--green-500)"></span><span class="hatch" style="width:23%"></span></div>
+    </article>
+    <article class="kpi glass">
+      <div class="kpi-top">Scope split <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">24<small>%</small> / 76<small>%</small></div>
+      <div class="bar"><span style="width:24%;background:var(--purple)"></span><span style="width:76%;background:var(--green-500)"></span></div>
+      <div class="meta">Scope 1 · Scope 2 (location-based)</div>
+    </article>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><h2>Monthly emissions</h2><span class="sp"></span>
+        <div class="seg"><button class="on">Month</button><button>Year</button></div>
+        <button class="round" aria-label="Open Emissions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i style="background:var(--purple)"></i>Scope 1</span><span><i style="background:var(--green-500)"></i>Scope 2</span><span><i style="outline:1.5px dashed rgba(101,66,212,.6);background:transparent"></i>Incomplete month</span></div>
+    </section>
+
+    <section class="card">
+      <div class="head"><h2>Needs action</h2><span class="sp"></span><span class="pill-tag up" style="margin:0">4</span></div>
+      <div class="todo"><span class="ti" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+        <div>Al Wakrah Hotel has 5 sources missing<small>No Engineer assigned yet</small></div><button class="btn">Assign</button></div>
+      <div class="todo"><span class="ti" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg></span>
+        <div>Maria Santos has no facility<small>Engineer · reports to Fatima Rahman</small></div><button class="btn ghost">Assign</button></div>
+      <div class="todo"><span class="ti" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <div>Hana Saleh's invitation expired<small>Manager · Al Wakrah Hotel</small></div><button class="btn ghost">Resend</button></div>
+      <div class="todo"><span class="ti" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
+        <div>Facilities: 3 of 5 used<small>Starter plan · ends 1 Mar 2027</small></div><button class="btn ghost">View</button></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <div class="head"><h2>Facilities this month</h2><span class="sp"></span>
+      <div class="seg"><button class="on">Cards</button><button>Table</button></div>
+      <button class="round" aria-label="Open Facilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>
+    <div class="fac"><div><b>Doha Hotel</b><small>West Bay · Ahmed Karim · Yusuf Ali</small></div><div class="bar"><span style="width:80%;background:var(--green-500)"></span><span class="hatch" style="width:20%"></span></div><div class="pct num">8 of 10</div></div>
+    <div class="fac"><div><b>Lusail Hotel</b><small>Marina District · Ahmed Karim, Fatima Rahman · Priya Menon</small></div><div class="bar"><span style="width:100%;background:var(--green-500)"></span></div><div class="pct num">6 of 6</div></div>
+    <div class="fac"><div><b>Al Wakrah Hotel</b><small>Corniche Road · no Engineer assigned</small></div><div class="bar"><span style="width:17%;background:var(--green-500)"></span><span class="hatch" style="width:83%"></span></div><div class="pct num">1 of 6</div></div>
+    <div class="fac"><div><b>Organisation-wide</b><small>Central fleet, head office</small></div><div class="bar"><span style="width:100%;background:var(--green-500)"></span></div><div class="pct num">2 of 2</div></div>
+  </section>
+
+  <p class="note">Exploration · mock data · glass is used for navigation and the cards floating over the banner; data cards stay near-solid for legibility.</p>
+</main>
+
+<nav class="bottombar glass" aria-label="Main (mobile)">
+  <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1"/></svg>Facilities</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16V10M12 16V6M17 16v-3"/></svg>Emissions</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reports</button>
+</nav>
+
+<script>
+const data = [[290,880],[300,905],[310,940],[318,965],[322,990],[330,1012],[328,1005],[312,960],[300,930],[292,905],[288,898],[306,980]];
+const months = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const max = 1400, el = document.getElementById('chart'), h = el.clientHeight - 34;
+data.forEach(([s1, s2], i) => {
+  const c = document.createElement('div');
+  c.className = 'col' + (i === data.length - 1 ? ' incomplete' : '');
+  c.innerHTML = `<div class="stack" title="${months[i]}: ${(s1 + s2).toLocaleString()} tCO₂e"><span class="s1" style="height:${Math.round(s1 / max * h)}px"></span><span class="s2" style="height:${Math.round(s2 / max * h)}px"></span></div><label>${months[i]}</label>`;
+  el.appendChild(c);
+});
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 24), { passive: true });
+document.querySelectorAll('.seg').forEach(s => s.addEventListener('click', e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  s.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === e.target));
+}));
+</script>
+</body>
+</html>

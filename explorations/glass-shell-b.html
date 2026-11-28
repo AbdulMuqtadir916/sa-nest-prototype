@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SA Nest · Glass shell · option B (tabs under the banner)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Exploration only: option B of the app shell (DESIGN.md §12–13). Tabs sit at the banner's bottom edge and stick under the top navigation. Mock data. */
+:root {
+  --ink: #0C1220; --text: #1B2638; --muted: #667085; --line: rgba(12,18,32,.08);
+  --purple: #6542D4; --purple-soft: #EEE8FF; --green: #087154; --green-500: #16A578; --green-soft: #D8F3E8;
+  --amber: #B45309; --amber-soft: #FEF3C7;
+  --canvas: #F6F7FB;
+  /* One tight radius scale (DESIGN.md §3): 4 bars · 6 tags · 8 controls and inner tiles · 12 containers. Only avatars and status dots are round. */
+  --r-bar: 4px; --r-tag: 6px; --r-control: 8px; --r-inner: 8px; --r-card: 12px; --r-hero: 12px;
+  --glass-bg: rgba(255,255,255,.55);
+  --glass-bg-strong: rgba(255,255,255,.78);
+  --glass-border: rgba(255,255,255,.7);
+  --glass-blur: blur(22px) saturate(160%);
+  --glass-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 10px 30px rgba(36,24,92,.08);
+  /* Elevation: cards are flat at rest (crisp border, no shadow). Clickable cards lift slightly on hover. */
+  --card: #FFFFFF; --card-border: #E6E8EF; --card-border-hover: #D3D8E2;
+  --shadow-hover: 0 6px 16px -6px rgba(16,24,40,.10), 0 2px 4px -2px rgba(16,24,40,.05);
+  --nav-h: 56px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; color: var(--text); background: var(--canvas); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+.glass { background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .glass { background: var(--glass-bg-strong); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .frost { background: #fff !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+
+/* 1 · Top navigation: logo + global tools only. Always sticky. */
+.topnav { position: sticky; top: 0; z-index: 30; height: var(--nav-h); background: transparent; transition: background .3s ease, box-shadow .3s ease; }
+.topnav.frost { background: rgba(7,13,28,.95); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 1px 0 rgba(255,255,255,.12); }
+.topnav .wrap { height: 100%; display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink); font-size: 15px; letter-spacing: -.01em; white-space: nowrap; }
+.divider { width: 1px; height: 20px; background: var(--card-border); margin: 0 4px; }
+.brand img { width: 28px; height: 28px; border-radius: var(--r-control); mix-blend-mode: multiply; }
+.tools { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: var(--r-card); flex-shrink: 0; }
+.icon { width: 32px; height: 32px; border-radius: var(--r-control); display: grid; place-items: center; color: var(--ink); position: relative; }
+.icon:hover { background: rgba(255,255,255,.8); }
+.icon svg { width: 17px; height: 17px; }
+.dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--purple); border: 1.5px solid #fff; }
+.avatar { width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; background: var(--purple-soft); color: var(--purple); display: grid; place-items: center; font-weight: 600; font-size: 12px; border: 2px solid #fff; box-shadow: 0 2px 8px rgba(36,24,92,.12); }
+.org { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: var(--r-control); font-size: 13.5px; font-weight: 500; color: var(--ink); white-space: nowrap; margin-right: auto; transition: background .2s; }
+.org:hover { background: rgba(12,18,32,.05); }
+.org svg { color: var(--muted); }
+.org .mark { width: 24px; height: 24px; border-radius: var(--r-tag); background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 600; }
+.topnav .brand, .topnav .org, .topnav .icon { color: #f3f3fb; }
+.topnav .brand img { mix-blend-mode: normal; background: #fff; }
+.topnav .divider { background: #45495d; }
+.topnav .org svg { color: #ced3e3; }
+.topnav .org .mark { background: #1c2234; border: 1px solid #45495d; box-shadow: none; }
+/* Icon buttons stand alone: no shared container. */
+.topnav .tools { background: none; border: 0; box-shadow: none; padding: 0; gap: 4px; }
+.topnav .org:hover, .topnav .icon:hover { background: #30384e; }
+.topnav .dot { background: #c3b1ff; border-color: #1c2234; }
+.topnav .avatar { background: #302647; color: #e1d7ff; border: 1px solid #82729f; box-shadow: none; }
+.topnav button:focus-visible { outline: 2px solid #c3b1ff; outline-offset: 3px; }
+@media (prefers-reduced-transparency: reduce) {
+  .topnav.frost { background: #070d1c !important; }
+}
+
+/* 2 · Banner */
+.hero { position: relative; display: grid; align-items: center; min-height: calc(224px + var(--nav-h)); margin-top: calc(-1 * var(--nav-h)); overflow: hidden; background: #101628; padding: calc(var(--nav-h) + 24px) 24px 24px; }
+.hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(7,13,28,.92) 0%, rgba(7,13,28,.75) 30%, transparent 57%), url("assets/sustainable-district-v2.webp") center 64% / cover no-repeat; }
+.hero .date, .hero .sub { color: #ced3e3; }
+.hero h1 { color: #fafaff; margin: 6px 0 8px; }
+.hero h1 em { color: #c3b1ff; }
+.nav-period .chip { background: #1c2234; color: #f3f3fb; border-color: #45495d; box-shadow: none; min-height: 34px; }
+.hero-in { position: relative; width: 100%; max-width: 1232px; margin: 0 auto; text-align: left; will-change: opacity, transform; }
+.date { font-size: 12px; color: var(--muted); }
+h1 { margin: 4px 0 2px; font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.03em; color: var(--ink); }
+h1 em { font-style: normal; color: var(--purple); }
+.sub { color: var(--muted); max-width: 44%; margin: 0; font-size: 13.5px; text-wrap: pretty; }
+.sub span { display: inline-block; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-control); font-size: 12.5px; color: var(--ink); white-space: nowrap; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.nav-period { flex-shrink: 0; }
+@media (prefers-reduced-transparency: reduce) { .nav-period .chip { background: #1c2234 !important; } }
+
+/* 3 · Tabs: straddle the banner's bottom edge, then stick under the top navigation */
+.tabbar { position: sticky; top: var(--nav-h); z-index: 20; margin-top: 6px; transition: background .25s ease, box-shadow .25s ease; }
+.tabbar .wrap { display: flex; align-items: center; gap: 12px; }
+.tabbar .line { display: flex; align-items: center; gap: 12px; flex: 1; border-bottom: 1px solid var(--card-border); transition: border-color .25s ease; }
+.tabbar.stuck { background: rgba(246,247,251,.86); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: 0 1px 0 var(--card-border); }
+.tabbar.stuck .line { border-bottom-color: transparent; }
+/* Underlined tabs: text only, the active tab carries a 2px purple underline that sits on the row's hairline. */
+.tabs { display: flex; gap: 28px; }
+.tab { position: relative; padding: 13px 0 12px; font-size: 14px; color: var(--muted); white-space: nowrap; transition: color .2s; }
+.tab:hover { color: var(--ink); }
+.tab::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px 2px 0 0; background: transparent; transition: background .2s; }
+.tab.on { color: var(--ink); font-weight: 500; }
+.tab.on::after { background: var(--purple); }
+.tab:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; border-radius: var(--r-tag); }
+
+/* 4 · Content */
+main { padding-bottom: 80px; }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.kpi { border-radius: var(--r-card); padding: 14px 16px; min-height: 112px; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--card-border); transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.kpi:hover { border-color: var(--card-border-hover); box-shadow: var(--shadow-hover); transform: translateY(-1px); cursor: pointer; }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink); font-weight: 500; }
+.kpi-top .icon { width: 28px; height: 28px; border: 1px solid var(--card-border); background: #fff; color: var(--muted); transition: color .2s, border-color .2s; }
+.kpi:hover .kpi-top .icon { color: var(--ink); border-color: var(--card-border-hover); }
+.kpi-top .icon svg { width: 14px; height: 14px; }
+.kpi .value { margin-top: auto; font-size: 26px; font-weight: 500; letter-spacing: -.03em; color: var(--ink); line-height: 1.1; }
+.kpi .value small { font-size: 12.5px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.kpi .meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.pill-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: var(--r-tag); margin-left: 6px; vertical-align: 2px; }
+.up { background: var(--amber-soft); color: var(--amber); }
+.ok { background: var(--green-soft); color: var(--green); }
+.bar { height: 6px; border-radius: var(--r-bar); background: rgba(12,18,32,.07); overflow: hidden; margin-top: 10px; display: flex; }
+.bar span { display: block; height: 100%; }
+.hatch { background: repeating-linear-gradient(135deg, rgba(101,66,212,.28) 0 2px, transparent 2px 6px); }
+
+.grid { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); gap: 12px; margin-top: 12px; }
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--r-card); padding: 16px 18px; }
+.card h2 { font-size: 15px; font-weight: 500; letter-spacing: -.01em; margin: 0; color: var(--ink); }
+.head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.head .sp { flex: 1; }
+.seg { display: flex; padding: 3px; border-radius: var(--r-control); background: rgba(12,18,32,.05); font-size: 13px; }
+.seg button { padding: 3px 10px; border-radius: var(--r-control); color: var(--muted); }
+.seg button.on { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--card-border); }
+.round { width: 30px; height: 30px; border-radius: var(--r-control); border: 1px solid var(--card-border); display: grid; place-items: center; background: #fff; }
+.round svg { width: 14px; height: 14px; }
+
+.chart { display: flex; align-items: flex-end; gap: 8px; height: 168px; padding-top: 6px; }
+.col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.stack { width: 100%; display: flex; flex-direction: column-reverse; border-radius: var(--r-bar); overflow: hidden; }
+.s1 { background: var(--purple); } .s2 { background: var(--green-500); }
+.col.incomplete .stack { outline: 1.5px dashed rgba(101,66,212,.45); outline-offset: 2px; }
+.col.incomplete .s1, .col.incomplete .s2 { opacity: .35; }
+.col label { font-size: 11.5px; color: var(--muted); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+
+.fac { display: grid; grid-template-columns: minmax(0,1fr) 140px 64px; gap: 14px; align-items: center; padding: 8px 10px; border-radius: var(--r-inner); }
+.fac:hover { background: rgba(101,66,212,.05); }
+.fac b { font-weight: 500; color: var(--ink); display: block; font-size: 13.5px; }
+.fac small { color: var(--muted); font-size: 12px; }
+.fac .bar { margin: 0; }
+.fac .pct { text-align: right; font-size: 13px; color: var(--ink); }
+
+.todo { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.todo:first-of-type { border-top: 0; padding-top: 0; }
+.todo .ti { width: 30px; height: 30px; border-radius: var(--r-control); flex-shrink: 0; display: grid; place-items: center; }
+.todo .ti svg { width: 16px; height: 16px; }
+.todo small { display: block; color: var(--muted); font-size: 12px; }
+.btn { padding: 5px 12px; border-radius: var(--r-control); font-size: 13px; background: var(--ink); color: #fff; white-space: nowrap; margin-left: auto; }
+.btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--card-border); }
+.note { margin-top: 20px; font-size: 12.5px; color: var(--muted); text-align: center; }
+
+/* Mobile: tabs leave the banner and become a bottom bar */
+.bottombar { display: none; }
+@media (max-width: 760px) {
+  :root { --nav-h: 96px; }
+  .topnav .wrap { flex-wrap: wrap; align-content: center; gap: 6px 10px; }
+  .nav-period { order: 5; flex-basis: 100%; }
+  .wrap { padding: 0 12px; }
+  .hide-m, .divider { display: none; }
+  .org { font-size: 0; padding: 4px 6px 4px 4px; gap: 4px; }
+  .org .mark { font-size: 11px; }
+  .brand { font-size: 15px; }
+  .avatar { width: 32px; height: 32px; }
+  .hero { min-height: calc(160px + var(--nav-h)); padding: calc(var(--nav-h) + 20px) 12px 24px; }
+  .hero::before { opacity: .3; }
+  h1 { font-size: 24px; }
+  .sub { font-size: 13px; max-width: 100%; }
+  .tabbar { display: none; }
+  main { padding-bottom: 110px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+  .kpi { min-height: 104px; padding: 12px 14px; }
+  .kpi-top { font-size: 13px; }
+  .kpi-top .icon { display: none; }
+  .kpi .value { font-size: 21px; }
+  .kpi .value small.u { display: block; margin: 2px 0 0; font-size: 12px; }
+  .kpi .pill-tag { margin-left: 0; }
+  .grid { grid-template-columns: 1fr; }
+  .card { padding: 14px; }
+  .head { flex-wrap: wrap; }
+  .head .seg { display: none; }
+  .chart { height: 140px; gap: 5px; }
+  .fac { grid-template-columns: minmax(0,1fr) 70px; }
+  .fac .bar { grid-column: 1 / -1; grid-row: 2; }
+  .bottombar { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 30; padding: 4px; border-radius: var(--r-control); background: var(--glass-bg-strong); }
+  .bottombar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; padding: 5px 0; border-radius: var(--r-control); color: var(--muted); }
+  .bottombar button.on { background: var(--ink); color: #fff; }
+  .bottombar svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="topnav" id="nav">
+  <div class="wrap">
+    <div class="brand"><img src="assets/sa-nest-symbol.png" alt="">SA Nest</div>
+    <span class="divider" aria-hidden="true"></span>
+    <button class="org" aria-label="Switch organisation"><span class="mark">QH</span>Qatar Hotel Group
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="nav-period"><span class="chip glass">November 2026
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></div>
+    <div class="tools">
+      <button class="icon" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="icon" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot"></span></button>
+      <button class="icon hide-m" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+    <div class="avatar">OH</div>
+  </div>
+</header>
+
+  <section class="hero" id="hero" aria-label="Summary">
+    <div class="hero-in" id="heroIn">
+      <div class="date">Saturday, 28 November 2026</div>
+      <h1>Good morning, <em>Omar</em></h1>
+      <p class="sub"><span>November data collection is 77% complete.</span> <span>Two facilities still need to submit data.</span></p>
+    </div>
+  </section>
+
+<div class="tabbar" id="tabbar">
+  <div class="wrap">
+    <div class="line">
+    <nav class="tabs" aria-label="Main">
+      <button class="tab on" aria-current="page">Home</button>
+      <button class="tab">Facilities</button>
+      <button class="tab">Emissions</button>
+      <button class="tab">Reports</button>
+    </nav>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="kpis" aria-label="Key numbers">
+    <article class="kpi">
+      <div class="kpi-top">November emissions <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">1,286.4<small class="u">tCO₂e</small></div>
+      <div class="meta">Based on 24 of 31 sources</div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-top">Year to date <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">13,902<small class="u">tCO₂e</small><span class="pill-tag up">+4.1%</span></div>
+      <div class="meta">FY 2026 vs same months of 2025</div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-top">Data coverage <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">77%<span class="pill-tag ok">on track</span></div>
+      <div class="bar"><span style="width:77%;background:var(--green-500)"></span><span class="hatch" style="width:23%"></span></div>
+    </article>
+    <article class="kpi">
+      <div class="kpi-top">Scope split <span class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></span></div>
+      <div class="value num">24<small>%</small> / 76<small>%</small></div>
+      <div class="bar"><span style="width:24%;background:var(--purple)"></span><span style="width:76%;background:var(--green-500)"></span></div>
+      <div class="meta">Scope 1 · Scope 2 (location-based)</div>
+    </article>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><h2>Monthly emissions</h2><span class="sp"></span>
+        <div class="seg"><button class="on">Month</button><button>Year</button></div>
+        <button class="round" aria-label="Open Emissions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>
+      <div class="chart" id="chart"></div>
+      <div class="legend"><span><i style="background:var(--purple)"></i>Scope 1</span><span><i style="background:var(--green-500)"></i>Scope 2</span><span><i style="outline:1.5px dashed rgba(101,66,212,.6);background:transparent"></i>Incomplete month</span></div>
+    </section>
+    <section class="card">
+      <div class="head"><h2>Needs action</h2><span class="sp"></span><span class="pill-tag up" style="margin:0">4</span></div>
+      <div class="todo"><span class="ti" style="background:var(--amber-soft);color:var(--amber)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+        <div>Al Wakrah Hotel has 5 sources missing<small>No Engineer assigned yet</small></div><button class="btn">Assign</button></div>
+      <div class="todo"><span class="ti" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M22 11h-6"/></svg></span>
+        <div>Maria Santos has no facility<small>Engineer · reports to Fatima Rahman</small></div><button class="btn ghost">Assign</button></div>
+      <div class="todo"><span class="ti" style="background:var(--purple-soft);color:var(--purple)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <div>Hana Saleh's invitation expired<small>Manager · Al Wakrah Hotel</small></div><button class="btn ghost">Resend</button></div>
+      <div class="todo"><span class="ti" style="background:var(--green-soft);color:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span>
+        <div>Facilities: 3 of 5 used<small>Starter plan · ends 1 Mar 2027</small></div><button class="btn ghost">View</button></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <div class="head"><h2>Facilities this month</h2><span class="sp"></span>
+      <div class="seg"><button class="on">Cards</button><button>Table</button></div>
+      <button class="round" aria-label="Open Facilities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M8 7h9v9"/></svg></button></div>
+    <div class="fac"><div><b>Doha Hotel</b><small>West Bay · Ahmed Karim · Yusuf Ali</small></div><div class="bar"><span style="width:80%;background:var(--green-500)"></span><span class="hatch" style="width:20%"></span></div><div class="pct num">8 of 10</div></div>
+    <div class="fac"><div><b>Lusail Hotel</b><small>Marina District · Ahmed Karim, Fatima Rahman · Priya Menon</small></div><div class="bar"><span style="width:100%;background:var(--green-500)"></span></div><div class="pct num">6 of 6</div></div>
+    <div class="fac"><div><b>Al Wakrah Hotel</b><small>Corniche Road · no Engineer assigned</small></div><div class="bar"><span style="width:17%;background:var(--green-500)"></span><span class="hatch" style="width:83%"></span></div><div class="pct num">1 of 6</div></div>
+    <div class="fac"><div><b>Organisation-wide</b><small>Central fleet, head office</small></div><div class="bar"><span style="width:100%;background:var(--green-500)"></span></div><div class="pct num">2 of 2</div></div>
+  </section>
+  <p class="note">Exploration · option B · underlined tabs sit below the banner and lock under the top navigation when you scroll.</p>
+</main>
+
+<nav class="bottombar glass" aria-label="Main (mobile)">
+  <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>Home</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1"/></svg>Facilities</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16V10M12 16V6M17 16v-3"/></svg>Emissions</button>
+  <button><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Reports</button>
+</nav>
+
+<script>
+const data = [[290,880],[300,905],[310,940],[318,965],[322,990],[330,1012],[328,1005],[312,960],[300,930],[292,905],[288,898],[306,980]];
+const months = ['Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov'];
+const chart = document.getElementById('chart'), h = chart.clientHeight - 34, max = 1400;
+data.forEach(([s1, s2], i) => {
+  const c = document.createElement('div');
+  c.className = 'col' + (i === data.length - 1 ? ' incomplete' : '');
+  c.innerHTML = `<div class="stack" title="${months[i]}: ${(s1 + s2).toLocaleString()} tCO₂e"><span class="s1" style="height:${Math.round(s1 / max * h)}px"></span><span class="s2" style="height:${Math.round(s2 / max * h)}px"></span></div><label>${months[i]}</label>`;
+  chart.appendChild(c);
+});
+
+/* Scroll: fade the banner text, frost the navigation, and mark the tab bar as stuck when it reaches the navigation. */
+const nav = document.getElementById('nav'), bar = document.getElementById('tabbar'), hero = document.getElementById('hero'), heroIn = document.getElementById('heroIn');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function onScroll() {
+  const navH = nav.offsetHeight, stuck = bar.getBoundingClientRect().top <= navH + 0.5;
+  bar.classList.toggle('stuck', stuck);
+  nav.classList.toggle('frost', scrollY > 8);
+  if (!reduce) {
+    const p = Math.min(1, Math.max(0, scrollY / (hero.offsetHeight - 60)));
+    heroIn.style.opacity = String(1 - Math.max(0, (p - .35) / .65));
+    heroIn.style.transform = `translateY(${p * -12}px)`;
+  }
+}
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+document.querySelectorAll('.seg, .tabs').forEach(s => s.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  s.querySelectorAll('button').forEach(x => x.classList.toggle(s.classList.contains('tabs') ? 'on' : 'on', x === b));
+}));
+</script>
+</body>
+</html>

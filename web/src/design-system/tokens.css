@@ -1,0 +1,237 @@
+/*
+ * SA Nest design tokens · v1
+ *
+ * Three layers. Components only use layers 2 and 3.
+ *   1. Palette     raw brand colours (--sn-purple-600 …). Never used directly in components.
+ *   2. Semantic    what a colour means in SA Nest (--sn-scope-1, --sn-status-missing …).
+ *   3. Arc roles   Arc's own variables (--accent, --surface, --radius-control …), set from layers 1–2,
+ *                  so every Arc component speaks SA Nest without being edited.
+ *
+ * Loaded after components/arc/foundation.css (see app/layout.tsx). Documented live at /design-system.
+ * Source of the brand values: sa-nest-landing/docs/design.md.
+ */
+
+:root {
+  /* ───────── 1 · Palette ───────── */
+
+  /* Purple: the brand. Primary actions, selection, focus, Scope 1. */
+  --sn-purple-50: #F6F3FF;
+  --sn-purple-100: #EEE8FF;
+  --sn-purple-200: #DDD0FF;
+  --sn-purple-300: #C2ADFF;
+  --sn-purple-400: #9B7CF8;
+  --sn-purple-500: #7957E8;
+  --sn-purple-600: #6542D4;
+  --sn-purple-700: #5132B5;
+  --sn-purple-800: #412A90;
+  --sn-purple-900: #302168;
+
+  /* Green: sustainability. Means "complete" and Scope 2. Never decoration. */
+  --sn-green-50: #EEF9F5;
+  --sn-green-100: #D8F3E8;
+  --sn-green-200: #A9E6CD;
+  --sn-green-300: #76D7AF;
+  --sn-green-400: #3FBF8F;
+  --sn-green-500: #16A578;
+  --sn-green-600: #0B8F68;
+  --sn-green-700: #087154;
+  --sn-green-800: #065B45;
+  --sn-green-900: #064636;
+
+  /* Ink: text and dark surfaces (navigation, banner). */
+  --sn-ink-900: #070D1C;
+  --sn-ink-800: #0C1220;
+  --sn-ink-700: #121A2A;
+  --sn-ink-600: #1B2638;
+  --sn-ink-500: #334155;
+
+  /* Neutral: surfaces, borders, secondary text. Slightly cool, biased toward the ink. */
+  --sn-neutral-0: #FFFFFF;
+  --sn-neutral-25: #FAFAFC;
+  --sn-neutral-50: #F6F7FB;
+  --sn-neutral-100: #F1F3F7;
+  --sn-neutral-150: #EEF0F4;
+  --sn-neutral-200: #E6E8EF;
+  --sn-neutral-300: #D3D8E2;
+  --sn-neutral-400: #A9B0C4;
+  --sn-neutral-500: #667085;
+  --sn-neutral-600: #475467;
+
+  /* Amber: attention (missing data, near a limit, expiring). */
+  --sn-amber-50: #FFF8EB;
+  --sn-amber-100: #FEF0C7;
+  --sn-amber-500: #F59E0B;
+  --sn-amber-700: #B45309;
+  --sn-amber-900: #78350F;
+
+  /* Red: errors, at a limit, destructive actions. */
+  --sn-red-50: #FEF3F2;
+  --sn-red-100: #FEE4E2;
+  --sn-red-500: #F04438;
+  --sn-red-700: #B42318;
+  --sn-red-900: #7A271A;
+
+  /* Cyan: reserved for Scope 3 (not in V1). */
+  --sn-cyan-500: #48BBD6;
+  --sn-cyan-700: #1E7F96;
+
+  /* ───────── 2 · Semantic ───────── */
+
+  /* Scopes (DESIGN.md §4) */
+  --sn-scope-1: var(--sn-purple-600);
+  --sn-scope-2: var(--sn-green-500);
+  --sn-scope-2-market: var(--sn-green-300);
+  --sn-scope-3: var(--sn-cyan-500);
+
+  /* Data status. Pair with a label or icon, never colour alone. */
+  --sn-status-complete: var(--sn-green-700);
+  --sn-status-complete-bg: var(--sn-green-50);
+  --sn-status-missing: var(--sn-amber-700);
+  --sn-status-missing-bg: var(--sn-amber-50);
+  --sn-status-error: var(--sn-red-700);
+  --sn-status-error-bg: var(--sn-red-50);
+  --sn-status-info: var(--sn-purple-700);
+  --sn-status-info-bg: var(--sn-purple-50);
+  --sn-status-neutral: var(--sn-neutral-600);
+  --sn-status-neutral-bg: var(--sn-neutral-100);
+
+  /* Hatching = data not there yet (missing part of a bar, incomplete month) */
+  --sn-hatch: repeating-linear-gradient(135deg, rgb(101 66 212 / .26) 0 2px, transparent 2px 6px);
+
+  /* Dark chrome: navigation and banner */
+  --sn-chrome: var(--sn-ink-800);
+  --sn-chrome-deep: var(--sn-ink-900);
+
+  /* Type */
+  --sn-font: var(--font-plex), "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sn-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sn-text-xs: 12px;     /* captions, meta */
+  --sn-text-sm: 13px;     /* secondary text, table cells, controls */
+  --sn-text-md: 14px;     /* body */
+  --sn-text-lg: 15px;     /* panel titles */
+  --sn-text-xl: 18px;     /* section titles */
+  --sn-text-2xl: 24px;    /* page titles on mobile */
+  --sn-text-3xl: 30px;    /* page titles, greeting */
+  --sn-text-number: 26px; /* KPI values */
+  --sn-weight-regular: 400;
+  --sn-weight-medium: 500;
+  --sn-weight-semibold: 600;
+
+  /* Spacing: 4px base */
+  --sn-space-1: 4px;
+  --sn-space-2: 8px;
+  --sn-space-3: 12px;
+  --sn-space-4: 16px;
+  --sn-space-5: 20px;
+  --sn-space-6: 24px;
+  --sn-space-8: 32px;
+  --sn-space-10: 40px;
+  --sn-space-12: 48px;
+  --sn-space-16: 64px;
+
+  /* Radius: one tight scale. Only avatars and status dots are round. */
+  --sn-radius-bar: 4px;
+  --sn-radius-tag: 6px;
+  --sn-radius-control: 8px;
+  --sn-radius-card: 12px;
+
+  /* Elevation: flat at rest */
+  --sn-shadow-none: none;
+  --sn-shadow-hover: 0 6px 16px -6px rgb(16 24 40 / .10), 0 2px 4px -2px rgb(16 24 40 / .05);
+  --sn-shadow-float: 0 12px 32px -8px rgb(16 24 40 / .16), 0 2px 6px rgb(16 24 40 / .05);
+
+  /* Glass (DESIGN.md §13) */
+  --sn-glass-blur: blur(22px) saturate(160%);
+  --sn-glass-light: rgb(246 247 251 / .86);
+  --sn-glass-dark: rgb(7 13 28 / .95);
+
+  /* Layout */
+  --sn-nav-h: 56px;
+  --sn-content-max: 1280px;
+  --sn-gutter: 24px;
+
+  /* ───────── 3 · Arc roles ───────── */
+
+  --background: var(--sn-neutral-50);
+  --surface: var(--sn-neutral-0);
+  --surface-raised: var(--sn-neutral-0);
+  --surface-muted: var(--sn-neutral-100);
+  --foreground: var(--sn-ink-800);
+  --text-secondary: var(--sn-neutral-600);
+  --text-muted: var(--sn-neutral-500);
+  --border: var(--sn-neutral-200);
+  --border-subtle: var(--sn-neutral-150);
+  --border-strong: var(--sn-neutral-300);
+
+  --accent: var(--sn-purple-600);
+  --accent-strong: var(--sn-purple-700);
+  --accent-subtle: rgb(101 66 212 / .12);
+  --accent-foreground: var(--sn-neutral-0);
+  --control-on: var(--sn-purple-600);
+  --control-thumb-on: var(--sn-neutral-0);
+  --control-glyph: var(--sn-neutral-0);
+  --control-fill: var(--sn-purple-600);
+
+  --tone-green: var(--sn-green-700);
+  --tone-amber: var(--sn-amber-700);
+  --tone-rose: var(--sn-red-700);
+  --tone-violet: var(--sn-purple-600);
+  --success: var(--sn-status-complete);
+  --warning: var(--sn-status-missing);
+  --danger: var(--sn-status-error);
+  --info: var(--sn-purple-700);
+
+  --series-1: var(--sn-scope-1);
+  --series-2: var(--sn-scope-2);
+  --series-3: var(--sn-scope-3);
+  --series-4: var(--sn-amber-500);
+
+  --radius-control: var(--sn-radius-control);
+  --radius-panel: var(--sn-radius-card);
+  --radius-surface: var(--sn-radius-card);
+  --radius-bar: var(--sn-radius-bar);
+  --radius-tag: var(--sn-radius-tag);
+
+  --shadow-resting: var(--sn-shadow-none);
+  --shadow-raised: var(--sn-shadow-hover);
+  --shadow-floating: var(--sn-shadow-float);
+
+  --font-display: var(--sn-font);
+  --font-body: var(--sn-font);
+  --text-base: var(--sn-text-md);
+  --text-3xl: var(--sn-text-number);
+  --tracking-body: -.005em;
+
+  --focus-outline: var(--sn-purple-500);
+
+  /* Short names used by app CSS */
+  --scope-1: var(--sn-scope-1);
+  --scope-2: var(--sn-scope-2);
+  --glass-blur: var(--sn-glass-blur);
+  --nav-h: var(--sn-nav-h);
+  --content-max: var(--sn-content-max);
+}
+
+/*
+ * Dark chrome. Arc only switches dark mode for the whole page, so the navigation and banner
+ * get Arc's dark roles here, scoped to this class.
+ */
+.on-dark {
+  color-scheme: dark;
+  --surface: #1C2234;
+  --surface-raised: #1C2234;
+  --surface-muted: #30384E;
+  --foreground: #F3F3FB;
+  --text-secondary: #CED3E3;
+  --text-muted: var(--sn-neutral-400);
+  --border: #45495D;
+  --border-subtle: #30384E;
+  --border-strong: #5C6178;
+  --accent: var(--sn-purple-300);
+  --accent-strong: var(--sn-purple-200);
+  --focus-outline: var(--sn-purple-300);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --sn-glass-blur: none; --sn-glass-light: var(--sn-neutral-50); --sn-glass-dark: var(--sn-ink-900); }
+}

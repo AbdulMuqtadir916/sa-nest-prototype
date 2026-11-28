@@ -1,0 +1,40 @@
+/* Styles for the SA Nest components in this folder. Tokens only: see src/design-system/tokens.css. */
+
+/* ScopeTag */
+.scopeTag { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: var(--sn-text-sm); font-weight: var(--sn-weight-medium); white-space: nowrap; }
+.scopeTag i { width: 8px; height: 8px; border-radius: 2px; background: var(--sn-scope-1); }
+.scopeTag[data-scope="2"] i { background: var(--sn-scope-2); }
+.scopeTag[data-scope="2"][data-market] i { background: transparent; outline: 1.5px dashed var(--sn-scope-2); outline-offset: -1.5px; }
+.scopeTag[data-scope="3"] i { background: var(--sn-scope-3); }
+.scopePlain { color: var(--text-muted); font-weight: var(--sn-weight-regular); white-space: normal; }
+
+/* EmissionValue */
+.emission { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; color: var(--foreground); }
+.emissionNumber { font-weight: var(--sn-weight-medium); letter-spacing: -.02em; }
+.emissionUnit { color: var(--text-muted); font-size: .5em; }
+.emission[data-size="sm"] { font-size: var(--sn-text-md); }
+.emission[data-size="sm"] .emissionUnit { font-size: var(--sn-text-xs); }
+.emission[data-size="md"] { font-size: var(--sn-text-xl); }
+.emission[data-size="md"] .emissionUnit { font-size: var(--sn-text-xs); }
+.emission[data-size="lg"] { font-size: var(--sn-text-number); }
+.emission[data-size="lg"] .emissionUnit { font-size: var(--sn-text-sm); }
+.emissionMissing { color: var(--sn-status-missing); font-size: .7em; font-weight: var(--sn-weight-medium); }
+.emissionBasis { flex-basis: 100%; margin-top: 2px; color: var(--text-muted); font-size: var(--sn-text-xs); letter-spacing: 0; }
+
+/* CompletenessMeter */
+.meter { display: flex; align-items: center; gap: var(--sn-space-3); min-width: 0; }
+.meterBar { flex: 1; --progress-fill: var(--sn-green-500); }
+.meterCount { flex: none; color: var(--foreground); font-size: var(--sn-text-sm); }
+
+/* ScopeSplit */
+.split { display: flex; height: 7px; overflow: hidden; border-radius: var(--sn-radius-bar); background: var(--surface-muted); }
+.split span { display: block; height: 100%; }
+
+/* LimitMeter */
+.limit { display: grid; gap: var(--sn-space-3); }
+.limitFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sn-space-3); color: var(--text-secondary); font-size: var(--sn-text-sm); }
+
+/* IconButton */
+.iconButton { width: 32px; min-height: 32px; padding: 0; }
+.iconButton[data-size="md"] { width: 40px; min-height: 40px; }
+.iconButton[data-size="lg"] { width: 44px; min-height: 44px; }
