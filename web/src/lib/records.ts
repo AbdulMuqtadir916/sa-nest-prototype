@@ -8,7 +8,8 @@
  * A backend replaces saveRecord() with a write and useRecords() with a read.
  */
 import { useSyncExternalStore } from "react";
-import { activityRecords, currentVersion, recordPeriods } from "@/mock";
+import { activityRecords, currentVersion } from "@/mock";
+import { getPeriods } from "./periods";
 import type { ActivityRecord, ActivityTypeId, RecordVersion } from "@/types/domain";
 
 let store: ActivityRecord[] = activityRecords;
@@ -37,7 +38,7 @@ export type SaveResult = { ok: true; record: ActivityRecord } | { ok: false; err
 
 /** Add a record, or a new version of an existing one. */
 export function saveRecord(input: SaveRecordInput): SaveResult {
-  const period = recordPeriods.find(p => p.id === input.period);
+  const period = getPeriods().find(p => p.id === input.period);
   if (period?.closed) return { ok: false, error: `${period.label} is closed. Ask your Org Admin to reopen it.` };
 
   const existing = store.find(r => r.assetId === input.assetId && r.activityTypeId === input.activityTypeId && r.period === input.period);

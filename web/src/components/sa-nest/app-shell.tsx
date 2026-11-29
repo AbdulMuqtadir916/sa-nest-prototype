@@ -29,6 +29,8 @@ export interface ShellProps {
   /** Period selector; omitted for the Platform Admin. */
   period?: { value: string; options: string[]; onChange: (value: string) => void };
   showSettings: boolean;
+  /** Opens Settings (Org Admin: People, Facilities, Plan). */
+  onSettings?: () => void;
   banner: { date: string; title: React.ReactNode; summary?: React.ReactNode; badge?: string; picker?: { label: string; items: DropdownItem[] } };
   /** Shown in the sticky tab bar once the banner has scrolled away. */
   stickyContext: string;
@@ -36,7 +38,7 @@ export interface ShellProps {
   children: React.ReactNode;
 }
 
-export function AppShell({ user, tabs, tab, onTabChange, context, period, showSettings, banner, stickyContext, onSignOut, children }: ShellProps) {
+export function AppShell({ user, tabs, tab, onTabChange, context, period, showSettings, onSettings, banner, stickyContext, onSignOut, children }: ShellProps) {
   const [scrolled, setScrolled] = useState(false);
   const [stuck, setStuck] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
@@ -85,7 +87,7 @@ export function AppShell({ user, tabs, tab, onTabChange, context, period, showSe
           <div className={styles.tools}>
             <Button variant="ghost" size="sm" aria-label="Search" className={styles.iconButton}><Search size={17} /></Button>
             <Button variant="ghost" size="sm" aria-label="Notifications" className={styles.iconButton}><Bell size={17} /><span className={styles.dot} aria-hidden="true" /></Button>
-            {showSettings ? <Button variant="ghost" size="sm" aria-label="Settings" className={`${styles.iconButton} ${styles.hideMobile}`}><Settings size={17} /></Button> : null}
+            {showSettings ? <Button variant="ghost" size="sm" aria-label="Settings" className={`${styles.iconButton} ${styles.hideMobile}`} onClick={onSettings} aria-pressed={tab === "settings"}><Settings size={17} /></Button> : null}
           </div>
           <UserMenu
             user={{ name: user.name, email: user.email, plan: ROLE_LABEL[user.role] }}

@@ -9,6 +9,7 @@ export * from "./emissions";
 export * from "./home";
 export * from "./activity-types";
 export * from "./asset-kinds";
+export * from "./people";
 export * from "./assets";
 export * from "./factors";
 export * from "./records";

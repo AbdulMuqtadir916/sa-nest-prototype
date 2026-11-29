@@ -12,6 +12,7 @@ import { useState } from "react";
 import { Badge, SegmentedControl } from "@/components/ui";
 import { ReadOnlyNotice } from "@/components/ui";
 import { can } from "@/lib/roles";
+import { usePeriods } from "@/lib/periods";
 import { periodFor, progressOf, useSources } from "@/lib/sources";
 import type { Facility, Scope, User } from "@/types/domain";
 import { AddDataFlow, type AddDataStart } from "./add-data-flow";
@@ -31,6 +32,7 @@ export function DataCollection({ facility, facilities, month, canAdd: allowed, u
   /** Off on the facility page, which shows the facility card once above its tabs. */
   showContext?: boolean;
 }) {
+  usePeriods(); // re-render when a month is closed or reopened
   const period = periodFor(month);
   // A closed month is read-only for everyone until the Org Admin reopens it (PRODUCT.md §5).
   const canAdd = allowed && !period.closed;

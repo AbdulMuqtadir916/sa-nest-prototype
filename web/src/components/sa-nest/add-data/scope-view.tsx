@@ -12,7 +12,8 @@
 import { useState } from "react";
 import { FileText, History, Plus, Upload } from "lucide-react";
 import { Button, DataTable, EmptyState, EstimatedBadge, ScopeTag, Select, StatusBadge, TaskColumns, formatAmount, type DataColumn, type TaskItem } from "@/components/ui";
-import { activityOrder, activityTypes, periodLabel, recordPeriods } from "@/mock";
+import { activityOrder, activityTypes, periodLabel } from "@/mock";
+import { usePeriods } from "@/lib/periods";
 import { currentVersion, useRecords } from "@/lib/records";
 import { periodFor, recordsOf, tasksOf, tonnesOf, useSources, type Source } from "@/lib/sources";
 import type { ActivityRecord, Facility, Scope } from "@/types/domain";
@@ -49,6 +50,7 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
   onAdd: (sourceId?: string) => void;
   onImport: () => void;
 }) {
+  const periods = usePeriods();
   const period = periodFor(month);
   const sources = useSources(facility.id, period.id);
   const records = useRecords();
@@ -73,7 +75,7 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
     const s = withArchived.find(x => x.asset?.id === r.assetId && x.activityTypeId === r.activityTypeId);
     if (!s) return [];
     const v = currentVersion(r);
-    const closed = recordPeriods.find(p => p.id === r.period)?.closed ?? false;
+    const closed = periods.find(p => p.id === r.period)?.closed ?? false;
     return [{
       id: r.id, record: r, source: s, period: periodLabel(r.period), periodId: r.period, value: v.value, unit: v.unit, tonnes: tonnesOf(s, v),
       enteredBy: r.versions[0].by, enteredOn: v.on, evidence: v.evidence, editable: !closed && r.period === period.id && !s.archived,
@@ -81,7 +83,11 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
     }];
   });
   const assetOptions = [{ value: ALL, label: "All assets" }, ...counted.map(s => ({ value: s.id, label: [s.name, s.code].filter(Boolean).join(" · ") }))];
-  const rows = assetFilter === ALL ? allRows : allRows.filter(r => r.source.id === assetFilter);
+  // Records go back years: show the last 3 months by default, counted back from the month being viewed.
+  const [span, setSpan] = useState("3");
+  const at = periods.findIndex(p => p.id === period.id);
+  const inSpan = new Set(span === "all" ? periods.map(p => p.id) : periods.slice(at, at + Number(span)).map(p => p.id));
+  const rows = allRows.filter(r => inSpan.has(r.periodId) && (assetFilter === ALL || r.source.id === assetFilter));
   const opened = allRows.find(r => r.id === openRecord);
 
   const columns: DataColumn<RecordRow>[] = [
@@ -142,8 +148,11 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
     {/* Nothing has ever been recorded here: no table, the empty state above says what to do. */}
     {allRows.length ? <>
     <div className={styles.addedHead}>
-      <div><h3>Data already added</h3><span>{rows.length} {rows.length === 1 ? "record" : "records"} · this month and earlier · every version kept</span></div>
-      {counted.length > 1 ? <div className={styles.filter}><Select label="Asset" value={assetFilter} onValueChange={setAssetFilter} options={assetOptions} /></div> : null}
+      <div><h3>Data already added</h3><span>{rows.length} of {allRows.length} {allRows.length === 1 ? "record" : "records"} · every version kept</span></div>
+      <div className={styles.filters}>
+        <div className={styles.filterSm}><Select label="Months" value={span} onValueChange={setSpan} options={[{ value: "3", label: "Last 3 months" }, { value: "12", label: "Last 12 months" }, { value: "all", label: "All months" }]} /></div>
+        {counted.length > 1 ? <div className={styles.filter}><Select label="Asset" value={assetFilter} onValueChange={setAssetFilter} options={assetOptions} /></div> : null}
+      </div>
     </div>
     <DataTable<RecordRow> rows={rows} columns={columns} rowKey="id" caption={`Scope ${scope} records for ${facility.name}`} itemName={{ one: "record", other: "records" }} emptyMessage={`No Scope ${scope} data yet. Use Add or Import to start.`} />
     </> : null}

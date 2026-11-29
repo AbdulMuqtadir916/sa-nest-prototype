@@ -7,7 +7,8 @@
  */
 import { FileText, Lock } from "lucide-react";
 import { Button, Drawer, DrawerContent, EmissionValue, EstimatedBadge, StatusBadge, Timeline, formatAmount, type TimelineEvent } from "@/components/ui";
-import { periodLabel, recordPeriods } from "@/mock";
+import { periodLabel } from "@/mock";
+import { usePeriods } from "@/lib/periods";
 import { currentVersion } from "@/lib/records";
 import { factorFor, tonnesOf, type Source } from "@/lib/sources";
 import type { ActivityRecord, RecordVersion } from "@/types/domain";
@@ -32,7 +33,7 @@ export function RecordDrawer({ record, source, open, onOpenChange, canEdit, onEd
   onEdit: () => void;
 }) {
   const v = currentVersion(record);
-  const period = recordPeriods.find(p => p.id === record.period);
+  const period = usePeriods().find(p => p.id === record.period);
   const events: TimelineEvent[] = record.versions.map((version, i) => ({
     id: `${record.id}-v${i + 1}`,
     at: version.at ?? (Date.parse(`${version.on} 12:00 GMT+0300`) || NOW),

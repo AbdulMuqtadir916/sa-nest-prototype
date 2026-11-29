@@ -1,0 +1,22 @@
+/* SA-NEST console tabs. Design-system tokens only. */
+.page { display: grid; gap: var(--sn-space-4); }
+.head h2 { color: var(--foreground); font-size: var(--sn-text-xl); font-weight: var(--sn-weight-medium); }
+.head p { margin-top: 2px; color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.notice { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-green-50); color: var(--sn-green-800); font-size: var(--sn-text-sm); }
+.notice[data-error] { background: var(--sn-amber-50); color: var(--sn-amber-900); }
+.cellMain { display: grid; gap: 1px; line-height: 1.35; font-size: var(--sn-text-sm); }
+.cellMain b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
+.cellMain small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.rowActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+.tiers, .list { display: grid; gap: var(--sn-space-2); margin: 0; padding: 0; list-style: none; }
+.tiers li { display: grid; gap: 2px; font-size: var(--sn-text-sm); }
+.tiers b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
+.tiers small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sn-space-3); padding: var(--sn-space-3); border: 1px solid var(--border); border-radius: var(--sn-radius-card); background: var(--surface); }
+.answered { margin-top: var(--sn-space-3); color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.answered summary { margin-bottom: var(--sn-space-2); cursor: pointer; }
+.muted { color: var(--text-muted); font-size: var(--sn-text-sm); }
+.dialogBody { display: grid; gap: var(--sn-space-4); }
+.warn { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-amber-50); color: var(--sn-amber-900); font-size: var(--sn-text-sm); }
+.error { color: var(--sn-status-error); font-size: var(--sn-text-sm); }
+.actions { display: flex; justify-content: flex-end; gap: var(--sn-space-2); }

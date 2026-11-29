@@ -10,7 +10,7 @@
 import { useMemo, useState } from "react";
 import { Building2, ChevronRight, MapPin, Truck } from "lucide-react";
 import { CompletenessMeter, EmissionValue, StatusBadge } from "@/components/ui";
-import { facilities } from "@/mock";
+import { activeFacilities, useFacilities } from "@/lib/people";
 import { ORG_WIDE, can } from "@/lib/roles";
 import { periodFor, progressOf, useSourcesByFacility } from "@/lib/sources";
 import type { User } from "@/types/domain";
@@ -20,7 +20,7 @@ import styles from "./facilities.module.css";
 
 export function FacilitiesTab({ user, period }: { user: User; period: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const visible = facilities.filter(f => can(user, "facility.view", f.id));
+  const visible = activeFacilities(useFacilities()).filter(f => can(user, "facility.view", f.id));
   const ids = useMemo(() => visible.map(f => f.id), [visible]);
   const byFacility = useSourcesByFacility(ids, periodFor(period).id);
   const open = visible.find(f => f.id === openId);

@@ -215,4 +215,7 @@ Factor values in the old prototype are **invented demo values**, not verified Qa
 | Who maintains the emission factor library and its versions? | Product owner | Probably SA-NEST staff |
 | Where do the electricity estimate averages (kWh per m² by facility type) come from? | Product owner | Prototype uses invented values |
 | Can an estimate be used for district cooling and heat too, or electricity only? | Product owner | Prototype: electricity only |
+| Can a month be closed with data still missing? | Product owner | Prototype: yes, after a readiness check, with a required reason; missing stays missing (never 0) |
+| Year-on-year change: like-for-like (assets reporting in both years, closed months) or all assets? | Product owner | Prototype: like-for-like, labelled as such |
+| Upgrade approval: does SA-NEST pick the plan, or approve exactly what was asked? | Product owner | Prototype: approving a facilities request moves to the smallest plan that fits |
 | Organisation settings beyond name and country (industry, consolidation approach, reporting standard, financial year start)? | Product owner | The original prototype had these |

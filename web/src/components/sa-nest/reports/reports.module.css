@@ -1,0 +1,37 @@
+/* Reports tab. Design-system tokens only. */
+.page { display: grid; gap: var(--sn-space-4); }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sn-space-3); }
+.head h2 { color: var(--foreground); font-size: var(--sn-text-xl); font-weight: var(--sn-weight-medium); }
+.head p { margin-top: 2px; color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.notice { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-green-50); color: var(--sn-green-800); font-size: var(--sn-text-sm); }
+.months, .reports { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.months li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto 132px; align-items: center; gap: var(--sn-space-3); padding: var(--sn-space-3) var(--sn-space-2); border-bottom: 1px solid var(--border-subtle); }
+.months li:last-child { border-bottom: 0; }
+.months li > button { justify-self: end; }
+.monthName, .reportMain { display: grid; min-width: 0; font-size: var(--sn-text-sm); }
+.monthName b, .reportMain b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
+.monthName small, .reportMain small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.monthReady, .reportBadges { display: flex; flex-wrap: wrap; gap: 4px; }
+.ledger { margin-top: var(--sn-space-3); color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.ledger summary { cursor: pointer; }
+.ledger ul { display: grid; gap: 4px; margin: var(--sn-space-2) 0 0; padding: 0; list-style: none; }
+.ledger b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
+.reports li { display: grid; grid-template-columns: minmax(0, 1.6fr) 120px minmax(0, 1fr) auto; align-items: center; gap: var(--sn-space-3); padding: var(--sn-space-3) var(--sn-space-2); border-bottom: 1px solid var(--border-subtle); }
+.reports li:last-child { border-bottom: 0; }
+.reportFigure { display: grid; color: var(--foreground); font-size: var(--sn-text-sm); }
+.reportFigure small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.dialogBody { display: grid; gap: var(--sn-space-4); }
+.checklist { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--sn-text-sm); }
+.checklist li { position: relative; padding-left: 22px; color: var(--sn-amber-900); }
+.checklist li::before { content: "!"; position: absolute; left: 0; top: 1px; display: grid; width: 16px; height: 16px; place-items: center; border-radius: 50%; background: var(--sn-amber-100); font-size: 11px; font-weight: var(--sn-weight-medium); }
+.checklist li[data-ok] { color: var(--foreground); }
+.checklist li[data-ok]::before { content: "✓"; background: var(--sn-green-100); color: var(--sn-green-800); }
+.warn { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-amber-50); color: var(--sn-amber-900); font-size: var(--sn-text-sm); }
+.error { color: var(--sn-status-error); font-size: var(--sn-text-sm); }
+.actions { display: flex; justify-content: flex-end; gap: var(--sn-space-2); }
+@media (max-width: 760px) {
+  .months li { grid-template-columns: minmax(0, 1fr) auto; }
+  .monthReady { grid-column: 1 / -1; }
+  .reports li { grid-template-columns: minmax(0, 1fr) auto; }
+  .reportFigure, .reportBadges { display: none; }
+}

@@ -198,3 +198,5 @@
 .drawerSection { margin-top: var(--sn-space-2); color: var(--foreground); font-size: var(--sn-text-md); font-weight: var(--sn-weight-medium); }
 .drawerNote { color: var(--text-secondary); font-size: var(--sn-text-sm); }
 .drawerLocked { display: flex; align-items: center; gap: 6px; color: var(--text-muted); font-size: var(--sn-text-sm); }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sn-space-3); }
+.filterSm { width: 180px; }

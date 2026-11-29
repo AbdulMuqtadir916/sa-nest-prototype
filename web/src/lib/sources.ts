@@ -9,6 +9,7 @@
  */
 import { useMemo } from "react";
 import { activityOrder, activityTypes, findFactor, recordPeriods } from "@/mock";
+import { getPeriods } from "./periods";
 import type { ActivityRecord, ActivityType, ActivityTypeId, Asset, NotApplicable, Period, RecordVersion, Scope, VehicleKind } from "@/types/domain";
 import { useAssets, useNotApplicable } from "./assets";
 import { currentVersion, useRecords } from "./records";
@@ -46,7 +47,9 @@ export interface Progress { done: number; total: number; tonnes: number; missing
 
 /** The reporting period for a navigation label ("November 2026"); unknown labels (year to date) use the open month. */
 export function periodFor(label: string): Period {
-  return recordPeriods.find(p => p.label === label) ?? recordPeriods[0];
+  const periods = getPeriods();
+  // A month label, or a range such as "FY 2026 (year to date)" which shows the latest month.
+  return periods.find(p => p.label === label) ?? periods[0];
 }
 const previousOf = (periodId: string) => recordPeriods[recordPeriods.findIndex(p => p.id === periodId) + 1]?.id;
 

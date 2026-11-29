@@ -44,6 +44,26 @@ export interface Facility {
   tonnes: number;
   managers: string[];
   engineers: string[];
+  /** Archived facilities stop asking for data; their records stay (Org Admin, Settings › Facilities). */
+  archived?: boolean;
+}
+
+export type PersonStatus = "active" | "invited" | "expired" | "deactivated";
+
+/** Someone in an organisation (Settings › People). Demo sign-in accounts are a subset (users.ts). */
+export interface Person {
+  id: string;
+  name: string;
+  email: string;
+  role: Exclude<RoleId, "platform-admin">;
+  orgId: string;
+  /** Managers oversee these facilities; Engineers submit for them. */
+  facilityIds: string[];
+  /** Engineers report to exactly one Manager (PRODUCT.md §5). */
+  reportsTo?: string;
+  status: PersonStatus;
+  /** Joined, or invited, on. */
+  since: string;
 }
 
 /** One month of emissions by scope (tCO₂e). `incomplete` = data collection still open: never shown as a drop. */
@@ -61,9 +81,35 @@ export interface OrgKpis {
 
 export type ActionTone = "warning" | "info" | "success";
 export type ActionIcon = "alert" | "user" | "mail" | "plan";
-export interface ActionItem { title: string; detail: string; action: string; primary?: boolean; tone: ActionTone; icon: ActionIcon }
+/** Where an action takes people: a main tab. */
+export type ActionTarget = "facilities" | "emissions" | "reports" | "settings" | "organisations" | "requests";
+export interface ActionItem { title: string; detail: string; action: string; primary?: boolean; tone: ActionTone; icon: ActionIcon; target?: ActionTarget }
 
-export interface ReportSnapshot { name: string; scope: "Organisation" | "Facility"; saved: string; status: string }
+/** A saved, dated copy of an inventory (PRODUCT.md §7 "Report snapshot"). Figures are frozen when it is saved. */
+export interface ReportSnapshot {
+  id: string;
+  name: string;
+  /** Organisation or one facility. */
+  scope: "organisation" | "facility";
+  facilityId?: string;
+  /** "Organisation" or the facility name. */
+  scopeLabel: string;
+  /** "YYYY-MM" for a month, "YYYY" for a year to date. */
+  periodId: string;
+  periodLabel: string;
+  saved: string;
+  savedBy: string;
+  /** "Closed period" or "Open period (draft)": a draft can still change. */
+  status: string;
+  tonnes: number;
+  scope1: number;
+  scope2: number;
+  coverage: number;
+  estimated: number;
+}
+
+/** A month being closed or reopened (the ledger keeps every change). */
+export interface PeriodEvent { periodId: string; action: "closed" | "reopened"; by: string; on: string; reason?: string }
 
 export interface MissingSource { source: string; facility: string; owner: string; since: string }
 

@@ -1,34 +1,53 @@
 /*
- * MOCK: activity records for the last three months, every version kept (PRODUCT.md §5 "Data").
- * November 2026 is open; October and September are closed. Missing values simply have no record (missing ≠ zero).
+ * MOCK: activity records from January 2025 to November 2026, every version kept (PRODUCT.md §5 "Data").
+ * November 2026 is open; every earlier month is closed. Missing values simply have no record (missing ≠ zero).
+ *   · September–November 2026 are hand-written (they are what the demos and specs walk through).
+ *   · Earlier months are generated from September with Qatar seasonality (cooling and electricity peak in summer),
+ *     2025 running ~4% higher than 2026, and small month-to-month noise. Refrigerant is topped up every few months.
+ *   · An asset only has records from the month it was added (assets.ts `addedOn`).
  * Invented demo values.
  */
 import type { ActivityRecord, ActivityTypeId, Period, RecordVersion } from "@/types/domain";
 import { activityTypes } from "./activity-types";
 import { assets } from "./assets";
 
-export const recordPeriods: Period[] = [
-  { id: "2026-11", label: "November 2026", closed: false },
-  { id: "2026-10", label: "October 2026", closed: true },
-  { id: "2026-09", label: "September 2026", closed: true },
-];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const SHORT_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Newest first: November 2026 (open) back to January 2025 (closed). */
+export const recordPeriods: Period[] = Array.from({ length: 23 }, (_, i) => {
+  const y = 2026 - (i >= 11 ? 1 : 0);
+  const m = (10 - i + 24) % 12; // 10 = November
+  return { id: `${y}-${String(m + 1).padStart(2, "0")}`, label: `${MONTHS[m]} ${y}`, closed: i > 0 };
+});
 export const currentPeriodId = recordPeriods[0].id;
 export const periodLabel = (id: string) => recordPeriods.find(p => p.id === id)?.label ?? id;
+/** "Nov" for "2026-11". */
+export const periodShort = (id: string) => SHORT_MONTHS[Number(id.slice(5)) - 1];
 
 const ENTERED_BY: Record<string, string> = { f1: "Yusuf Ali", f2: "Priya Menon", f3: "Omar Haddad", org: "Omar Haddad" };
 const EVIDENCE: Record<ActivityTypeId, string> = {
   "stationary-fuel": "fuel-delivery", vehicle: "fuel-card", gas: "gas-invoice", refrigerant: "service-report",
   electricity: "kahramaa-bill", cooling: "cooling-invoice", heat: "heat-invoice",
 };
-const SHORT: Record<string, string> = { "2026-11": "nov", "2026-10": "oct", "2026-09": "sep" };
-const ENTERED_ON: Record<string, string> = { "2026-11": "26 Nov 2026", "2026-10": "4 Nov 2026", "2026-09": "3 Oct 2026" };
+const FIXED_ON: Record<string, string> = { "2026-11": "26 Nov 2026", "2026-10": "4 Nov 2026", "2026-09": "3 Oct 2026" };
 /** Doha time (UTC+3) for the timeline. */
-const ENTERED_AT: Record<string, string> = { "2026-11": "2026-11-26T09:40:00+03:00", "2026-10": "2026-11-04T10:15:00+03:00", "2026-09": "2026-10-03T11:05:00+03:00" };
+const FIXED_AT: Record<string, string> = { "2026-11": "2026-11-26T09:40:00+03:00", "2026-10": "2026-11-04T10:15:00+03:00", "2026-09": "2026-10-03T11:05:00+03:00" };
 
-/**
- * One row per asset: October's value (September is 4% lower), and November's value if it's in yet.
- * `extra` adds later versions or marks an estimate.
- */
+/** Entered on the 4th of the next month, mid-morning Doha time. */
+function enteredOf(period: string) {
+  if (FIXED_ON[period]) return { on: FIXED_ON[period], at: FIXED_AT[period] };
+  const y = Number(period.slice(0, 4)), m = Number(period.slice(5));
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  return { on: `4 ${SHORT_MONTHS[nm - 1]} ${ny}`, at: `${ny}-${String(nm).padStart(2, "0")}-04T10:00:00+03:00` };
+}
+
+/** Cooling and electricity follow the heat; fuel stays roughly flat. Relative to September (= 1). */
+const SEASON = [.82, .84, .9, .97, 1.05, 1.12, 1.16, 1.14, 1, 1, .92, .86];
+const seasonal = (t: ActivityTypeId) => t === "electricity" || t === "cooling";
+/** Deterministic noise between −4% and +4%, so the demo looks the same on every load. */
+const noise = (key: string) => { let h = 0; for (const c of key) h = (h * 31 + c.charCodeAt(0)) >>> 0; return 1 + ((h % 9) - 4) / 100; };
+
 interface Seed {
   assetId: string;
   oct: number;
@@ -61,6 +80,12 @@ const seeds: Seed[] = [
   { assetId: "a-org-truck2", oct: 310, nov: 330 },
 ];
 
+/** "12 Jan 2025" → "2025-01". */
+function monthOf(date: string) {
+  const [, mon, y] = date.split(" ");
+  return `${y}-${String(SHORT_MONTHS.indexOf(mon) + 1).padStart(2, "0")}`;
+}
+
 function build(seed: Seed): ActivityRecord[] {
   const asset = assets.find(a => a.id === seed.assetId);
   if (!asset) return [];
@@ -68,21 +93,35 @@ function build(seed: Seed): ActivityRecord[] {
   const type = activityTypes[activityTypeId];
   const unit = seed.unit ?? asset.defaultUnit ?? type.units[0].unit;
   const by = ENTERED_BY[asset.facilityId] ?? "Omar Haddad";
+  const from = monthOf(asset.addedOn);
   const version = (period: string, value: number, more: Partial<RecordVersion> = {}): RecordVersion => ({
-    value, unit, basis: "actual", evidence: `${EVIDENCE[activityTypeId]}-${SHORT[period]}.pdf`, by, on: ENTERED_ON[period], at: ENTERED_AT[period], ...more,
+    value, unit, basis: "actual", evidence: `${EVIDENCE[activityTypeId]}-${periodShort(period).toLowerCase()}-${period.slice(0, 4)}.pdf`, by, ...enteredOf(period), ...more,
   });
   const record = (period: string, versions: RecordVersion[]): ActivityRecord => ({
     id: `r-${asset.id}-${period}`, facilityId: asset.facilityId, assetId: asset.id, activityTypeId, period, versions,
   });
 
-  const sep = record("2026-09", [version("2026-09", Math.round(seed.oct * 0.96), seed.noSeptemberEvidence ? { evidence: undefined } : {})]);
-  const oct = record("2026-10", seed.octCorrection
+  const sepValue = Math.round(seed.oct * 0.96);
+  const history = recordPeriods.slice(3).filter(p => p.id >= from).map(p => {
+    const m = Number(p.id.slice(5)) - 1;
+    const year = p.id.startsWith("2025") ? 1.04 : 1;
+    if (activityTypeId === "refrigerant") {
+      // Topped up every third month; the months between are a real "nothing used", not missing.
+      const topUp = m % 3 === 0;
+      return record(p.id, [topUp ? version(p.id, Math.max(1, Math.round(seed.oct * noise(p.id + asset.id) * 1.5))) : version(p.id, 0, { nothingUsed: true, evidence: undefined })]);
+    }
+    const season = seasonal(activityTypeId) ? SEASON[m] : 1;
+    return record(p.id, [version(p.id, Math.round(sepValue * season * year * noise(p.id + asset.id)))]);
+  });
+
+  const sep = "2026-09" >= from ? [record("2026-09", [version("2026-09", sepValue, seed.noSeptemberEvidence ? { evidence: undefined } : {})])] : [];
+  const oct = "2026-10" >= from ? [record("2026-10", seed.octCorrection
     ? [version("2026-10", seed.octCorrection.from), version("2026-10", seed.oct, { reason: seed.octCorrection.reason, on: seed.octCorrection.on, at: seed.octCorrection.at })]
-    : [version("2026-10", seed.oct)]);
+    : [version("2026-10", seed.oct)])] : [];
   const nov = seed.nov === undefined ? [] : [record("2026-11", [version("2026-11", seed.nov, seed.novEstimated
     ? { basis: "estimated", evidence: undefined, note: "Estimated from floor area (14,000 m² × 2.0 kWh/m²). Replace with the Kahramaa bill when it arrives.", by: "Omar Haddad" }
     : {})])];
-  return [sep, oct, ...nov];
+  return [...history, ...sep, ...oct, ...nov];
 }
 
 export const activityRecords: ActivityRecord[] = seeds.flatMap(build);

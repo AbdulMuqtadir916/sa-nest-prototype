@@ -9,9 +9,9 @@ export const homeBanner: Record<RoleId, string> = {
   engineer: "", // Engineers see their facility and checklist status instead (built from the sources).
 };
 
+/** People and plan items for the Org Admin's "Needs action". Data items (missing, estimates) are worked out live. */
 export const orgAdminActions: ActionItem[] = [
-  { title: "Al Wakrah Hotel has 5 sources missing", detail: "No Engineer assigned yet", action: "Assign", primary: true, tone: "warning", icon: "alert" },
-  { title: "Maria Santos has no facility", detail: "Engineer · reports to Fatima Rahman", action: "Assign", tone: "info", icon: "user" },
-  { title: "Hana Saleh's invitation expired", detail: "Manager · Al Wakrah Hotel", action: "Resend", tone: "info", icon: "mail" },
-  { title: "Facilities: 3 of 5 used", detail: "Starter plan · ends 1 Mar 2027", action: "View", tone: "success", icon: "plan" },
+  { title: "Maria Santos has no facility", detail: "Engineer · reports to Fatima Rahman", action: "Assign", tone: "info", icon: "user", target: "settings" },
+  { title: "Hana Saleh's invitation expired", detail: "Manager · Al Wakrah Hotel", action: "Resend", tone: "info", icon: "mail", target: "settings" },
+  { title: "Facilities: 3 of 5 used", detail: "Growth plan · ends 1 Mar 2027", action: "View", tone: "success", icon: "plan", target: "settings" },
 ];

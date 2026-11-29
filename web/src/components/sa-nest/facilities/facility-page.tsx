@@ -10,9 +10,10 @@
  */
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { Avatar, Breadcrumb, EmissionValue, ReadOnlyNotice, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, formatAmount } from "@/components/ui";
+import { Avatar, Breadcrumb, EmissionValue, ReadOnlyNotice, StackedBarChart, StatusBadge, Tabs, TabsContent, TabsList, TabsTrigger, formatAmount } from "@/components/ui";
 import { activityOrder, activityTypes } from "@/mock";
 import { ORG_WIDE, can } from "@/lib/roles";
+import { useEmissions } from "@/lib/analytics";
 import { periodFor, progressOf, tonnesOf, useSources } from "@/lib/sources";
 import type { Facility, User } from "@/types/domain";
 import { DataCollection } from "../add-data/data-collection";
@@ -56,8 +57,10 @@ export function FacilityPage({ facility, user, period, onBack }: { facility: Fac
   </div>;
 }
 
-function Overview({ facility, period, sources }: { facility: Facility; period: string; sources: ReturnType<typeof useSources> }) {
+/** This month's emissions, a 12-month trend and where it comes from. Also the Engineer's Overview tab. */
+export function Overview({ facility, period, sources }: { facility: Facility; period: string; sources: ReturnType<typeof useSources> }) {
   const p = progressOf(sources);
+  const trend = useEmissions([facility.id], period).series;
   const tonnes = (scope: 1 | 2) => sources.filter(s => s.scope === scope && s.current).reduce((sum, s) => sum + tonnesOf(s), 0);
   const rows = activityOrder.map(id => {
     const list = sources.filter(s => s.activityTypeId === id && !s.notApplicable);
@@ -74,6 +77,11 @@ function Overview({ facility, period, sources }: { facility: Facility; period: s
       <div className={styles.tile}><span>Still missing</span><b className="num">{p.total - p.done}</b>
         <small>{p.estimated ? `${p.estimated} estimated value${p.estimated === 1 ? "" : "s"} to replace with bills` : "Missing is shown as missing, never 0"}</small></div>
     </div>
+
+    <section className={styles.byActivity} aria-label="Last 12 months">
+      <h3>Last 12 months</h3>
+      <StackedBarChart data={trend} />
+    </section>
 
     <section className={styles.byActivity} aria-label="By activity">
       <h3>Where this month&rsquo;s emissions come from</h3>

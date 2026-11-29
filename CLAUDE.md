@@ -30,7 +30,7 @@ We're shaping the information architecture and flows before any code. When asked
 
 ## The app (`web/`)
 
-The from-scratch build lives in `web/` (role homes, Facilities and facility pages, Scope 1 and 2 data collection; mock data). Run it with the `app` entry in
+The from-scratch build lives in `web/`: every role's tabs are built (Home, Facilities, Emissions, Reports, Settings, Engineer Data collection / Overview / History, SA-NEST console), on mock data. Run it with the `app` entry in
 `../.claude/launch.json` (port 3100), or `pnpm --dir web dev --port 3100`. Check with `pnpm --dir web exec tsc --noEmit`
 and `pnpm --dir web exec eslint src`. Arc components are in `web/src/components/arc/` (edits marked `SA Nest edit`),
 SA Nest components in `web/src/components/sa-nest/` (role screens in `homes/`), the theme in `web/src/app/globals.css`.
@@ -38,6 +38,9 @@ SA Nest components in `web/src/components/sa-nest/` (role screens in `homes/`), 
   hard-code data: they import from `@/mock`. A developer replaces those exports with API calls, keeping the types.
 - **Role rules** (tabs, navigation per role) and **permissions** (`can(user, action, facilityId)`) are in `web/src/lib/roles.ts`;
   screens never check role names for permissions. The mock session is `web/src/lib/session.tsx`.
+- **Stores (in memory, `web/src/lib/`):** assets, records (versions), months (`periods.ts`: close / reopen), reports,
+  people and facilities (`people.ts`: invite, assign, plan limits, upgrade requests), customers (`customers.ts`, console).
+  Every emissions number comes from `analytics.ts` (`useEmissions`), so Home, Facilities, Emissions and Reports agree.
 - **Scope 1 and 2 data:** assets (`lib/assets.ts`) + records with versions (`lib/records.ts`) → sources and tasks
   (`lib/sources.ts`). Plan and status: `specs/persefoni-scope-1-2-benchmark.md` (all phases done).
 - **Design system:** tokens in `web/src/design-system/tokens.css`, components from `@/components/ui` only (never import

@@ -8,12 +8,13 @@ Values are invented for the demo (including emission factors) and are not real r
 | `users.ts` | Demo accounts, one per role (plus a second Engineer with one facility), `DEMO_PASSWORD` | Sign-in screen, session |
 | `organisations.ts` | Organisations, the Platform Admin's customer list, queue and plan tiers | Navigation, Platform Admin Home |
 | `facilities.ts` | Facilities (with location, type and floor area), missing sources for the Manager, the Manager's team | Every role's screens |
-| `emissions.ts` | Today, periods, due date, KPIs, monthly series by scope, saved reports | Every Home |
+| `emissions.ts` | Today, the period selector list, due date, saved report snapshots, the month close/reopen ledger. (Emission figures are calculated: `src/lib/analytics.ts`) | Homes, Reports |
+| `people.ts` | Everyone in Qatar Hotel Group with role, facilities, who Engineers report to, status | Settings › People; facility people are worked out from it |
 | `home.ts` | Banner text per role, the Org Admin's "Needs action" list | Home banners |
 | `asset-kinds.ts` | Kinds of vehicle, equipment and meter people pick by picture, fuel and refrigerant lists, meter suppliers | New-asset form |
 | `activity-types.ts` | What can be reported for Scope 1 and 2: category, plain wording, evidence hint, picture, units (vehicles: litres **or** km), which register it uses, whether it can be estimated | Add and Import flows |
 | `assets.ts` | The registers: vehicles, equipment and meters per facility, with what each one uses. The **fleet sits at Organisation-wide** (`facilityId: "org"`). Categories marked not applicable, with the reason | Add flow, Scope views, facility page |
-| `records.ts` | Activity records for Sep–Nov 2026, **every version kept** (one corrected, one estimated). Reporting periods | Scope views, history, totals |
+| `records.ts` | Activity records **Jan 2025 – Nov 2026**, every version kept (Sep–Nov hand-written: one corrected, one estimated; earlier months generated with Qatar seasonality). The 23 reporting months (November open) | Scope views, history, totals |
 | `factors.ts` | Emission factors (kgCO₂e per unit) with `findFactor()`, and electricity averages per facility type with `estimateElectricity()`. **Invented values** | Live calculation, estimates |
 | `index.ts` | Re-exports everything | Import from `@/mock` |
 
@@ -29,7 +30,10 @@ Values are invented for the demo (including emission factors) and are not real r
      `useNotApplicable()` and `markNotApplicable()` (reason required).
    `src/lib/sources.ts` works out what each facility needs each month (`useSources`, `tasksOf`, `progressOf`) from them.
    Permissions are `can(user, action, facilityId)` in `src/lib/roles.ts`.
-5. The data model for Scope 1 and 2: **Asset** (vehicle, equipment, meter) → what it `uses` (activity types) →
+5. Other stores: `periods.ts` (close / reopen months, with the ledger), `reports.ts` (saved snapshots, figures frozen),
+   `people.ts` (people, facilities, plan limits, upgrade requests), `customers.ts` (SA-NEST console). Every emissions
+   figure is calculated by `analytics.ts` from the records; replace it with server-side aggregates of the same shape.
+6. The data model for Scope 1 and 2: **Asset** (vehicle, equipment, meter) → what it `uses` (activity types) →
    **ActivityRecord** per month with `versions[]` (oldest first, last is current; `basis` is actual or estimated).
    Missing = no record. Factors are matched on activity type + unit + fuel / refrigerant / vehicle kind.
 

@@ -154,6 +154,14 @@ or invoice → **Save and next** → done state. No more than 2 taps from openin
 | Default tab when an Org Admin signs in | Home |
 | Is the period selector in the hero or the sticky bar? | Both: full in the hero, compact in the sticky bar |
 
+## Build status (28 Nov 2026)
+
+All tabs in this IA are built in `web/` on mock data: Home (every role, live numbers), Facilities and the facility page
+(Overview, Data collection, Assets, People), Emissions (totals, trend, drill-down facility → activity → asset → records,
+CSV export), Reports (close / reopen months with a readiness check, saved snapshots), Settings (People, Facilities, Plan),
+Engineer Data collection / Overview / History, and the SA-NEST console (Organisations, Requests). Not yet: notifications,
+search, the organisation profile form, Arabic, real PDF reports.
+
 ## 6. Gaps this IA now covers
 
 Things the requirements or the old prototype didn't place anywhere:
