@@ -37,7 +37,7 @@ export function CxoHome({ period, onNavigate }: { period: string; onNavigate?: (
       <Panel title="Monthly emissions" actions={<OpenButton label="Open Emissions" onClick={() => onNavigate?.("emissions")} />}>
         <StackedBarChart data={e.series} />
       </Panel>
-      <Panel title="Where it comes from" actions={<OpenButton label="Open Facilities" onClick={() => onNavigate?.("facilities")} />}>
+      <Panel title="Where it comes from" actions={<OpenButton label="Open Organisation" onClick={() => onNavigate?.("facilities")} />}>
         <ul className={styles.rankList}>
           {ranked.map(f => <li key={f.facility.id}>
             <span className={styles.rankName}>{f.facility.name}</span>

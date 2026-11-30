@@ -37,7 +37,7 @@ export const ROLE_TABS: Record<RoleId, TabDef[]> = {
   ],
   cxo: [
     { value: "home", label: "Home", icon: "home" },
-    { value: "facilities", label: "Facilities", icon: "facilities", holds: ["Every facility with this month's progress, read-only", "Open a facility: its emissions, assets and people, no edit controls"] },
+    { value: "orgs", label: "Organisation", icon: "organisations", holds: ["Their organisation: its facilities and people, read-only", "Open a facility: its emissions, assets and people, no edit controls"] },
     { value: "emissions", label: "Emissions", icon: "emissions", holds: ["Organisation totals, Scope 1, 2 and 3, trends and drill-down, read-only", "Export"] },
     { value: "reports", label: "Reports", icon: "reports", holds: ["Organisation and facility reports to view and download", "No period closing (Org Admin only)"] },
   ],

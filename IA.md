@@ -91,7 +91,7 @@ SETTINGS (separate page, its own left menu, "Back to app")
 | | Org Admin | CXO | Manager | Engineer |
 | --- | --- | --- | --- | --- |
 | Hero title | Greeting + organisation | Greeting + organisation | Greeting, or facility name if one facility | **Facility name** (picker only if 2+ facilities) |
-| Tabs | Home · **Organisations** · Emissions · Reports | Home · Facilities · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Data collection** · Overview · History · Reports |
+| Tabs | Home · **Organisations** · Emissions · Reports | Home · **Organisation** (their one organisation: Facilities · People, read-only) · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Data collection** · Overview · History · Reports |
 | Facility view | All facilities, view only: only Engineers add data (**Needs PO**) | All, read-only | Own, read-only | Own, adds data |
 | Settings ⚙ | Everything | Plan and usage, People (read-only) | Hidden | Hidden |
 

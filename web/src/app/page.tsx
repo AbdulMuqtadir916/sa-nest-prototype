@@ -123,7 +123,7 @@ function RoleApp({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   else if (current !== tabs[0]) content = <TabPreview tab={current} roleLabel={ROLE_LABEL[user.role]} />;
   else if (user.role === "platform-admin") content = <PlatformAdminHome onNavigate={setTab} />;
   else if (user.role === "org-admin") content = <OrgAdminHome period={period} user={user} onNavigate={t => { if (t === "facilities") setOrgsView("page"); setTab(t === "facilities" ? "orgs" : t); }} />;
-  else if (user.role === "cxo") content = <CxoHome period={period} onNavigate={setTab} />;
+  else if (user.role === "cxo") content = <CxoHome period={period} onNavigate={t => setTab(t === "facilities" ? "orgs" : t)} />;
   else if (user.role === "manager") content = <ManagerHome user={user} period={period} onNavigate={setTab} />;
   else content = facility ? <DataCollection key={facility.id} facility={facility} facilities={user.facilityIds.map(id => findFacility(id)).filter((f): f is Facility => Boolean(f))} month={period} canAdd={can(user, "data.add", facility.id)} user={user} /> : null;
 

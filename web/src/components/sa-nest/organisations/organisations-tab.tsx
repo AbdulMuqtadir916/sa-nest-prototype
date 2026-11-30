@@ -7,6 +7,7 @@
  *   One    an organisation's facilities (the Facilities list, filtered), Add facility: up to 10 per organisation.
  *   All    every organisation consolidated: totals, by organisation, every facility.
  * Opening one also sets the top-bar choice (lib/organisations useOrgScope), so Home, Emissions and Reports follow it.
+ * CXOs belong to one organisation: their "Organisation" tab opens straight on it (Facilities · People), read-only.
  */
 import { useState } from "react";
 import { Building2, ChevronRight, LayoutGrid, Plus, Users } from "lucide-react";
@@ -40,6 +41,11 @@ export function OrganisationsTab({ user, period, view, onView, adding, onAdding 
   const open = (id: string) => { setOrgScope(id); onView("page"); setNotice(undefined); };
   const toList = () => { onView("list"); setNotice(undefined); };
   const noticeEl = notice ? <p className={styles.notice} data-error={notice.error || undefined} role="status">{notice.text}</p> : null;
+  // One organisation only (CXO): its page, with no list to go back to.
+  if (user.role !== "org-admin") {
+    const own = orgs.find(o => o.id === (user.orgIds.includes(scope) ? scope : user.orgIds[0]));
+    return own ? <OrganisationPage user={user} period={period} org={own} used={sitesIn(facilities, own.id).length} canManage={false} say={say} notice={noticeEl} /> : null;
+  }
   const addDialog = adding ? <AddOrganisationDialog user={user} onClose={() => onAdding(false)} onAdded={(org, message) => { onAdding(false); open(org.id); setNotice({ text: message }); }} /> : null;
 
   if (view === "page" && scope === ALL_ORGS) return <>
@@ -124,20 +130,21 @@ function OrgCard({ org, period, onOpen }: { org: Organisation; period: string; o
   </button>;
 }
 
-function OrganisationPage({ user, period, org, used, canManage, onBack, say, notice }: { user: User; period: string; org: Organisation; used: number; canManage: boolean; onBack: () => void; say: Say; notice: React.ReactNode }) {
+function OrganisationPage({ user, period, org, used, canManage, onBack, say, notice }: { user: User; period: string; org: Organisation; used: number; canManage: boolean; /** Back to the list (Org Admin); none for a CXO's own organisation. */ onBack?: () => void; say: Say; notice: React.ReactNode }) {
+  const trail = onBack ? [{ label: "Organisations", onClick: onBack }, { label: org.name }] : [{ label: org.name }];
   const [adding, setAdding] = useState(false);
   const [section, setSection] = useState<"facilities" | "people">("facilities");
   const peopleCount = usePeople().filter(p => p.orgId === org.id).length;
   const full = used >= LIMITS.facilitiesPerOrganisation;
   const addButton = canManage ? <Button variant="primary" onClick={() => setAdding(true)} disabled={full}><Plus size={15} />Add facility</Button> : null;
   const header = <div className={styles.pageHead}>
-    <Breadcrumb items={[{ label: "Organisations", onClick: onBack }, { label: org.name }]} />
+    {onBack ? <Breadcrumb items={trail} /> : null}
     <header className={styles.head}>
       <div className={styles.orgTitle}>
         <Mark org={org} size={48} />
         <div>
           <h2>{org.name}</h2>
-          <p>{[org.sector, org.country].filter(Boolean).join(" · ")} · {used} of {LIMITS.facilitiesPerOrganisation} facilities · {peopleCount} {peopleCount === 1 ? "person" : "people"} · {period}</p>
+          <p>{[org.sector, org.country].filter(Boolean).join(" · ")} · {canManage ? `${used} of ${LIMITS.facilitiesPerOrganisation} facilities` : `${used} ${used === 1 ? "facility" : "facilities"}`} · {peopleCount} {peopleCount === 1 ? "person" : "people"} · {period}</p>
         </div>
       </div>
       {section === "facilities" ? addButton : null}
@@ -149,13 +156,13 @@ function OrganisationPage({ user, period, org, used, canManage, onBack, say, not
         <TabsTrigger value="people">People · {peopleCount}</TabsTrigger>
       </TabsList>
     </Tabs>
-    {section === "facilities" && used >= LIMITS.facilitiesPerOrganisation - 2 ? <LimitMeter label="Facilities" used={used} limit={LIMITS.facilitiesPerOrganisation} /> : null}
+    {canManage && section === "facilities" && used >= LIMITS.facilitiesPerOrganisation - 2 ? <LimitMeter label="Facilities" used={used} limit={LIMITS.facilitiesPerOrganisation} /> : null}
   </div>;
   if (section === "people") return <div className={styles.page}>{header}<OrgPeople org={org} /></div>;
   return <div className={styles.page}>
     <FacilitiesTab key={`${org.id}-${period}`} user={user} period={period} orgId={org.id} header={header}
-      trail={[{ label: "Organisations", onClick: onBack }, { label: org.name }]}
-      empty={<EmptyState title="No facilities yet" description={`Add ${org.name}'s first site: a hotel, clinic, office or warehouse. Then add its equipment and meters from Data collection.`}
+      trail={trail}
+      empty={<EmptyState title="No facilities yet" description={!canManage ? `${org.name} has no facilities yet.` : `Add ${org.name}'s first site: a hotel, clinic, office or warehouse. Then add its equipment and meters from Data collection.`}
         action={addButton} />} />
     {adding ? <AddFacilityDialog user={user} org={org} say={say} onClose={() => setAdding(false)} /> : null}
   </div>;
