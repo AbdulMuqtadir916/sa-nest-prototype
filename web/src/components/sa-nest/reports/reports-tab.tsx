@@ -11,9 +11,10 @@
  * They never see organisation reports (PRODUCT.md §4). **Needs PO**
  */
 import { useState } from "react";
-import { Download, FilePlus2, Lock, LockOpen } from "lucide-react";
+import { Download, FileChartColumn, FilePlus2, Lock, LockOpen } from "lucide-react";
 import { Button, Dialog, DialogContent, Panel, Select, StatusBadge, Textarea, formatAmount } from "@/components/ui";
-import { periodLabel } from "@/mock";
+import { frameworks, periodLabel } from "@/mock";
+import { ReportBuilder } from "./report-builder";
 import { ALL_ORGS, useOrgScope, useOrganisations, useScopedFacilities } from "@/lib/organisations";
 import { useEmissions } from "@/lib/analytics";
 import { closePeriod, reopenPeriod, usePeriodEvents, usePeriods } from "@/lib/periods";
@@ -37,18 +38,35 @@ export function ReportsTab({ user, facility }: { user: User; facility?: Facility
   const [closing, setClosing] = useState<Period | null>(null);
   const [reopening, setReopening] = useState<Period | null>(null);
   const [saving, setSaving] = useState(false);
+  // Generate a report in a standard's structure: Org Admin and CXO (not the Engineer's facility view).
+  const canGenerate = facility ? user.role === "engineer" : user.role === "org-admin" || user.role === "cxo";
+  const [generating, setGenerating] = useState<{ key: number; start?: string } | null>(null);
   const [notice, setNotice] = useState<string>();
 
   return <div className={styles.page}>
     <header className={styles.head}>
       <div>
         <h2>Reports</h2>
-        <p>{facility ? `${facility.name}'s months and saved reports, to view and download. Your Org Admin closes months and saves reports.`
+        <p>{facility ? `${facility.name}'s months and saved reports. Generate a report in a standard for this facility; your Org Admin closes months and saves reports.`
           : canManage ? "Close each month when its data is in, then save the report you share." : "Saved reports to view and download. Months are closed by the Org Admin."}</p>
       </div>
-      {canManage ? <Button variant="primary" onClick={() => setSaving(true)}><FilePlus2 size={15} />Save a report</Button> : null}
+      <span className={styles.headActions}>
+        {canManage ? <Button variant="secondary" onClick={() => setSaving(true)}><FilePlus2 size={15} />Save a month</Button> : null}
+        {canGenerate ? <Button variant="primary" onClick={() => setGenerating({ key: Date.now() })}><FileChartColumn size={15} />Generate report</Button> : null}
+      </span>
     </header>
     {notice ? <p className={styles.notice} role="status">{notice}</p> : null}
+
+    {canGenerate ? <Panel title="Generate a report in a standard">
+      <ul className={styles.standards}>
+        {frameworks.map(f => <li key={f.id}>
+          <button type="button" onClick={() => setGenerating({ key: Date.now(), start: f.id })} aria-label={`Generate a ${f.name} report`}>
+            <b>{f.name}</b><small>{f.focus}</small>
+          </button>
+        </li>)}
+      </ul>
+      <p className={styles.standardsNote}>Filled from your data where SA Nest has it, with the rest marked for you to add. Not assured or endorsed by the standards&rsquo; bodies.</p>
+    </Panel> : null}
 
     <Panel title="Months">
       <ul className={styles.months}>
@@ -63,10 +81,10 @@ export function ReportsTab({ user, facility }: { user: User; facility?: Facility
     <Panel title={`Saved reports · ${reports.length}`}>
       {reports.length ? <ul className={styles.reports}>
         {reports.map(r => <li key={r.id}>
-          <span className={styles.reportMain}><b>{r.name}</b><small>{r.scopeLabel} · saved {r.saved} by {r.savedBy}</small></span>
+          <span className={styles.reportMain}><b>{r.name}</b><small>{r.framework ? <span className={styles.frameworkTag}>{r.framework}</span> : null}{r.scopeLabel} · saved {r.saved} by {r.savedBy}</small></span>
           <span className={`${styles.reportFigure} num`}>{formatAmount(r.tonnes, 1)} t<small>S1 {formatAmount(r.scope1, 1)} · S2 {formatAmount(r.scope2, 1)}{r.scope3 !== undefined ? ` · S3 ${formatAmount(r.scope3, 1)}` : ""}</small></span>
           <span className={styles.reportBadges}>
-            <StatusBadge status={r.status === "Closed period" ? "closed" : "open"} label={r.status === "Closed period" ? "Closed month" : "Draft"} />
+            <StatusBadge status={r.status === "Closed period" ? "closed" : "open"} label={r.status === "Closed period" ? (r.framework ? "Final" : "Closed month") : "Draft"} />
             {r.coverage < 100 ? <StatusBadge status="missing" label={`${r.coverage}% in`} /> : null}
             {r.estimated ? <StatusBadge status="estimated" label={`${r.estimated} estimated`} /> : null}
           </span>
@@ -77,6 +95,7 @@ export function ReportsTab({ user, facility }: { user: User; facility?: Facility
 
     {closing ? <CloseDialog period={closing} user={user} onDone={msg => { setClosing(null); if (msg) setNotice(msg); }} /> : null}
     {reopening ? <ReopenDialog period={reopening} user={user} onDone={msg => { setReopening(null); if (msg) setNotice(msg); }} /> : null}
+    {generating ? <ReportBuilder key={generating.key} user={user} open start={generating.start} facilityId={facility?.id} onOpenChange={o => { if (!o) setGenerating(null); }} onDone={msg => { setGenerating(null); setNotice(msg); }} /> : null}
     {saving ? <SaveDialog user={user} onDone={msg => { setSaving(false); if (msg) setNotice(msg); }} /> : null}
   </div>;
 }

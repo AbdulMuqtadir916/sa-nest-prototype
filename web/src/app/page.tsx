@@ -114,6 +114,7 @@ function RoleApp({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   else if (current.value === "orgs") content = <ClientOrganisationsTab user={user} period={period} view={orgsView} onView={setOrgsView} adding={addingOrg} onAdding={setAddingOrg} />;
   else if (current.value === "organisations") content = <OrganisationsTab user={user} />;
   else if (current.value === "requests") content = <RequestsTab user={user} />;
+  else if (isEngineer && facility && current.value === "collect") content = <DataCollection key={facility.id} facility={facility} facilities={user.facilityIds.map(id => findFacility(id)).filter((f): f is Facility => Boolean(f))} month={period} canAdd={can(user, "data.add", facility.id)} user={user} />;
   else if (isEngineer && facility && current.value === "overview") content = <EngineerOverview key={facility.id} facility={facility} month={period} />;
   else if (isEngineer && facility && current.value === "history") content = <HistoryView key={facility.id} facility={facility} user={user} month={period} canAdd={can(user, "data.add", facility.id)} />;
   else if (isEngineer && facility && current.value === "reports") content = <ReportsTab key={facility.id} user={user} facility={facility} />;

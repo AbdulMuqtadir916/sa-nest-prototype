@@ -91,7 +91,7 @@ SETTINGS (separate page, its own left menu, "Back to app")
 | | Org Admin | CXO | Manager | Engineer |
 | --- | --- | --- | --- | --- |
 | Hero title | Greeting + organisation | Greeting + organisation | Greeting, or facility name if one facility | **Facility name** (picker only if 2+ facilities) |
-| Tabs | Home · **Organisations** · Emissions · Reports | Home · **Organisation** (their one organisation: Facilities · People, read-only) · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Data collection** · Overview · History · Reports |
+| Tabs | Home · **Organisations** · Emissions · Reports | Home · **Organisation** (their one organisation: Facilities · People, read-only) · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Overview** · Data collection · History · Reports |
 | Facility view | All facilities, view only: only Engineers add data (**Needs PO**) | All, read-only | Own, read-only | Own, adds data |
 | Settings ⚙ | Everything | Plan and usage, People (read-only) | Hidden | Hidden |
 
@@ -99,7 +99,13 @@ Org Admin **Organisations** tab (**Needs PO**): the organisations they run (up t
 (consolidated); open one to see and add its facilities (up to 10 each), then a facility as before. The top-bar
 switcher picks the same organisation, and Home, Emissions, Reports and Settings follow it.
 
-Engineer tabs: **Data collection** (this month's checklist, the default) · **Overview** (facility KPIs) · **History** (everything they've entered) · **Reports** (this facility's months and saved facility reports, read-only; never organisation reports. **Needs PO**).
+**Generate report** (Reports tab, Org Admin and CXO, **Needs PO**): pick a standard (GHG Protocol, ISO 14064-1, GRI 305,
+IFRS S1/S2, SASB, TCFD, Science Based Targets) → what it covers (all organisations, one organisation or a facility;
+a month, the year so far or a full year) → preview, with each item marked From SA Nest data / Add before publishing /
+Not tracked → download (printable HTML, save as PDF), CSV, or save to Reports (Org Admin). Code: `mock/frameworks.ts`,
+`lib/inventory.ts`, `lib/report-doc.ts`, `reports/report-builder.tsx`.
+
+Engineer tabs: **Overview** (facility KPIs, the default) · **Data collection** (this month's checklist) · **History** (everything they've entered) · **Reports** (this facility's months and saved facility reports, read-only; never organisation reports. **Needs PO**).
 
 **Built (28 Nov 2026):** `web/` has a sign-in screen with one-click demo roles and each role's shell and Home:
 Platform Admin (Sara), Org Admin (Omar), CXO (Layla), Manager (Ahmed), Engineer with two facilities (Yusuf, facility

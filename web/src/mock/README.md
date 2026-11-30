@@ -52,3 +52,4 @@ All passwords: `demo1234`.
 
 - `organisations.ts`: the organisations the Org Admin runs (Qatar Hotel Group, Gulf Healthcare Group) and `accountLimits` (10 organisations, 10 facilities each). Every facility has an `orgId`; Gulf Healthcare Group's two facilities have their own assets and records.
 - Scope 3 (prototype): `activity-types.ts` (water, purchases, waste, travel), `factors.ts` (matched on `supplierKind` too), `asset-kinds.ts` (supplier kinds), and water meters, suppliers and waste contracts in `assets.ts` with records in `records.ts`. Saved reports in `emissions.ts` include `scope3`.
+- `frameworks.ts`: the reporting standards for Generate report and what each item is filled from (`key`), left to the organisation (`input`) or not tracked (`na`).

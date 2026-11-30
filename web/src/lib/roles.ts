@@ -47,8 +47,8 @@ export const ROLE_TABS: Record<RoleId, TabDef[]> = {
     { value: "emissions", label: "Emissions", icon: "emissions", holds: ["Totals for your facilities only, Scope 1, 2 and 3, read-only", "No organisation-wide figures"] },
   ],
   engineer: [
-    { value: "collect", label: "Data collection", icon: "collect" },
     { value: "overview", label: "Overview", icon: "overview", holds: ["This facility's emissions this month and year to date", "Trend, and where the emissions come from"] },
+    { value: "collect", label: "Data collection", icon: "collect" },
     { value: "history", label: "History", icon: "history", holds: ["Everything you've submitted, month by month", "Edit a value: a new version with a reason, the old one kept"] },
     { value: "reports", label: "Reports", icon: "reports", holds: ["This facility's months and saved reports, read-only"] },
   ],

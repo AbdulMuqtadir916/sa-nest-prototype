@@ -121,6 +121,8 @@ export interface ReportSnapshot {
   scope2: number;
   /** Value chain. Reports saved before Scope 3 was added have none. */
   scope3?: number;
+  /** Generated in a standard's structure (GHG Protocol, GRI…); none for a plain monthly inventory. */
+  framework?: string;
   coverage: number;
   estimated: number;
 }

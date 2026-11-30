@@ -13,3 +13,4 @@ export * from "./people";
 export * from "./assets";
 export * from "./factors";
 export * from "./records";
+export * from "./frameworks";

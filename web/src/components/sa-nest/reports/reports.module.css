@@ -36,3 +36,14 @@
   .reports li { grid-template-columns: minmax(0, 1fr) auto; }
   .reportFigure, .reportBadges { display: none; }
 }
+
+/* Generate a report */
+.headActions { display: flex; flex-wrap: wrap; gap: var(--sn-space-2); }
+.standards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sn-space-2); margin: 0; padding: 0; list-style: none; }
+.standards button { display: grid; width: 100%; gap: 2px; padding: var(--sn-space-3); border: 1px solid var(--border); border-radius: var(--sn-radius-card); background: var(--surface); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard); }
+.standards button:hover { border-color: var(--accent); background: var(--accent-subtle); }
+.standards button:focus-visible { outline: 2px solid var(--focus-outline); outline-offset: 2px; }
+.standards b { color: var(--foreground); font-size: var(--sn-text-sm); font-weight: var(--sn-weight-medium); }
+.standards small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.standardsNote { margin-top: var(--sn-space-3); color: var(--text-muted); font-size: var(--sn-text-xs); }
+.frameworkTag { margin-right: 6px; padding: 0 6px; border-radius: var(--sn-radius-tag); background: var(--accent-subtle); color: var(--accent); font-weight: var(--sn-weight-medium); }

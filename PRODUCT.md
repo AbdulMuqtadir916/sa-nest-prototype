@@ -231,7 +231,7 @@ Factor values in the old prototype are **invented demo values**, not verified Qa
 | Who can edit and publish organisation branding (V2)? | Product owner | From the requirements document |
 | Should Managers be able to flag or comment on an upload, even without a review step? | Product owner | See IDEATION.md |
 | Do periods have due dates and reminders? | Product owner | Not in the requirements; needed for a real monthly cycle |
-| Which reports are in V1 (a GHG inventory only, or framework-shaped reports)? | Product owner | Landing page promises multi-framework reports |
+| Which reports are in V1 (a GHG inventory only, or framework-shaped reports)? | Product owner | Landing page promises multi-framework reports. **Prototype (30 Nov 2026):** Reports › Generate report lays the inventory out in GHG Protocol, ISO 14064-1, GRI 305, IFRS S1/S2, SASB, TCFD or SBTi structure, marking each item as filled from data, to add, or not tracked. Never claims assurance or endorsement. Disclosure references need checking against the current standards. |
 | Arabic at launch, or later? | Product owner | Affects component choice (RTL) |
 | Who maintains the emission factor library and its versions? | Product owner | Probably SA-NEST staff |
 | Where do the electricity estimate averages (kWh per m² by facility type) come from? | Product owner | Prototype uses invented values |
