@@ -1,8 +1,9 @@
 /*
- * MOCK: what can be reported for Scope 1 and Scope 2 in V1 (PRODUCT.md §7 "Activity type").
+ * MOCK: what can be reported for Scope 1, 2 and 3 (PRODUCT.md §7 "Activity type"). Scope 3 covers four categories
+ * that suit hotels and clinics and can be reported monthly (**Needs PO**).
  * Each activity type draws its assets from one register (vehicles, equipment or meters) and fixes the units people
  * can enter. A backend would serve these with the factor library.
- * Pictures: NVIDIA SimReady Assets, CC BY 4.0 (public/images/sources/CREDITS.md).
+ * Pictures: 3D renders, licence and credits in public/images/sources/CREDITS.md (not shown in the app).
  */
 import type { ActivityType, ActivityTypeId } from "@/types/domain";
 
@@ -53,9 +54,34 @@ export const activityTypes: Record<ActivityTypeId, ActivityType> = {
     evidence: "Supplier invoice", image: "/images/sources/heat.png", assetType: "meter",
     units: [{ unit: "kWh", label: "Kilowatt hours", basis: "energy", preferred: true }],
   },
+
+  // ── Scope 3: the value chain (upstream and downstream of your own operations) ──
+  water: {
+    id: "water", scope: 3, scope3Category: 1, category: "Purchased goods and services", label: "Water supply",
+    plain: "Mains water bought for the building: its supply and treatment",
+    evidence: "Kahramaa water bill or meter photo", assetType: "meter",
+    units: [{ unit: "m³", label: "Cubic metres", basis: "volume", preferred: true }],
+  },
+  purchases: {
+    id: "purchases", scope: 3, scope3Category: 1, category: "Purchased goods and services", label: "Purchases",
+    plain: "What you spend with suppliers, such as food and drink, linen, cleaning and maintenance",
+    evidence: "Purchase ledger or supplier invoices for the month", assetType: "supplier",
+    units: [{ unit: "QAR", label: "Qatari riyals spent", basis: "spend", preferred: true }],
+  },
+  waste: {
+    id: "waste", scope: 3, scope3Category: 5, category: "Waste generated in operations", label: "Waste",
+    plain: "Waste collected from the site, by where it goes: landfill, recycling, compost or incineration",
+    evidence: "Waste contractor's collection report or weighbridge tickets", assetType: "supplier",
+    units: [{ unit: "t", label: "Tonnes collected", basis: "mass", preferred: true }],
+  },
+  travel: {
+    id: "travel", scope: 3, scope3Category: 6, category: "Business travel", label: "Business travel",
+    plain: "Flights booked for work, from your travel agency's monthly statement",
+    evidence: "Travel agency statement or expense report", assetType: "supplier",
+    units: [{ unit: "pkm", label: "Passenger-kilometres flown", basis: "distance", preferred: true }],
+  },
 };
 
-/** Display order: Scope 1 first, then Scope 2. */
-export const activityOrder: ActivityTypeId[] = ["stationary-fuel", "vehicle", "gas", "refrigerant", "electricity", "cooling", "heat"];
+/** Display order: Scope 1, then Scope 2, then Scope 3. */
+export const activityOrder: ActivityTypeId[] = ["stationary-fuel", "vehicle", "gas", "refrigerant", "electricity", "cooling", "heat", "water", "purchases", "waste", "travel"];
 
-export const IMAGE_CREDIT = "3D renders: NVIDIA SimReady Assets, CC BY 4.0";

@@ -14,7 +14,7 @@ const plex = IBM_Plex_Sans({
 
 export const metadata: Metadata = {
   title: "SA Nest",
-  description: "Carbon accounting for Scope 1 and Scope 2",
+  description: "Carbon accounting for Scope 1, 2 and 3",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

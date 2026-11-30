@@ -1,5 +1,6 @@
 /*
- * TaskColumns: the month's to-do for one activity or scope, as two columns: "Needs data" and "Done", with counts.
+ * TaskColumns: the month's to-do for one activity or scope, stacked: "Needs data" first, then "Done", with counts.
+ * Stacked (not side by side) so the eye reads the to-do first and finished items don't compete with it.
  * Each item is recognisable by its picture and ID, and carries one action (Add, Edit) for people who can act.
  * Missing is not zero: needs-data items show last month as a guide, never a 0.
  */

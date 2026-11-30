@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Add a new vehicle, equipment or meter without leaving the Add flow (Org Admin only, PRODUCT.md §4).
+ * Add a new vehicle, equipment, meter, or (Scope 3) supplier or contract without leaving the Add flow (PRODUCT.md §4).
  * Asks only what the factor needs: the kind (by picture), the fuel or refrigerant, and for vehicles whether
  * they usually report litres or kilometres. Saved to the facility's register, then straight on to "How much".
  */
@@ -18,18 +18,27 @@ const KINDS: Partial<Record<ActivityType["id"], AssetKind[]>> = {
   "stationary-fuel": ["generator", "boiler"],
   gas: ["cooker", "boiler"],
   refrigerant: ["chiller", "ac-unit", "fridge"],
+  purchases: ["spend-food", "spend-goods", "spend-services"],
+  waste: ["waste-landfill", "waste-recycling", "waste-compost", "waste-incineration"],
+  travel: ["travel-agency"],
+};
+/** The question above the kind pictures. */
+const KIND_QUESTION: Partial<Record<ActivityType["id"], string>> = {
+  purchases: "What do you buy from them?",
+  waste: "Where does this waste go?",
 };
 const FUELS: Partial<Record<ActivityType["id"], FuelType[]>> = {
   vehicle: ["petrol", "diesel", "cng"],
   "stationary-fuel": ["diesel", "petrol"],
   gas: ["lpg", "natural-gas"],
 };
-const NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter" } as const;
-/** "a new vehicle", "new equipment" (equipment is uncountable), "a new meter". */
-const A_NEW = { vehicle: "a new vehicle", equipment: "new equipment", meter: "a new meter" } as const;
-const CODE_LABEL = { vehicle: "Plate number", equipment: "Equipment ID", meter: "Meter number" } as const;
-const CODE_HINT = { vehicle: "QA-5122", equipment: "DG-004", meter: "MTR-004" } as const;
-const NAME_HINT = { vehicle: "Delivery truck 03", equipment: "Backup generator", meter: "Main electricity meter" } as const;
+const NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter", supplier: "supplier" } as const;
+/** "a new vehicle", "new equipment" (equipment is uncountable), "a new meter", "a new supplier or contract". */
+const A_NEW = { vehicle: "a new vehicle", equipment: "new equipment", meter: "a new meter", supplier: "a new supplier or contract" } as const;
+const CODE_LABEL = { vehicle: "Plate number", equipment: "Equipment ID", meter: "Meter number", supplier: "Account or contract number" } as const;
+const CODE_HINT = { vehicle: "QA-5122", equipment: "DG-004", meter: "MTR-004", supplier: "WC-2207" } as const;
+const NAME_HINT: Record<string, string> = { vehicle: "Delivery truck 03", equipment: "Backup generator", meter: "Main electricity meter", water: "Main water meter",
+  purchases: "Food and beverage suppliers", waste: "General waste: Ecoserv", travel: "Corporate travel agency" };
 
 export function NewAssetForm({ facility, activity, user, onCreated, onCancel, initial, variant = "card", submitLabel }: {
   facility: Facility; activity: ActivityType; user: User;
@@ -49,6 +58,7 @@ export function NewAssetForm({ facility, activity, user, onCreated, onCancel, in
   const [fuel, setFuel] = useState<FuelType | undefined>(fuels[0]);
   const [refrigerant, setRefrigerant] = useState<RefrigerantType>("R-410A");
   const [supplier, setSupplier] = useState(activity.id === "cooling" ? "Qatar Cool" : "Kahramaa");
+  const nameHint = NAME_HINT[activity.id] ?? NAME_HINT[type];
   const [unit, setUnit] = useState(initial?.unit === "km" ? "km" : "L");
   const [error, setError] = useState<string>();
 
@@ -70,11 +80,11 @@ export function NewAssetForm({ facility, activity, user, onCreated, onCancel, in
       <p>It&rsquo;s saved to this {facility.id === "org" ? "organisation" : "facility"}&rsquo;s register and offered again next month.</p>
     </div> : null}
 
-    {kinds.length > 1 ? <PictureRadio label={type === "vehicle" ? "What kind of vehicle?" : "What kind of equipment?"} value={kind} onValueChange={v => setKind(v as AssetKind)}
+    {kinds.length > 1 ? <PictureRadio label={KIND_QUESTION[activity.id] ?? (type === "vehicle" ? "What kind of vehicle?" : "What kind of equipment?")} value={kind} onValueChange={v => setKind(v as AssetKind)}
       options={kinds.map(k => ({ value: k, label: kindsOf(type).find(x => x.kind === k)?.label ?? k, ...kindPicture(k) }))} /> : null}
 
     <div className={styles.newAssetFields}>
-      <Input label="Name" placeholder={NAME_HINT[type]} value={name} onChange={e => { setName(e.target.value); setError(undefined); }} autoFocus={!initial} />
+      <Input label="Name" placeholder={nameHint} value={name} onChange={e => { setName(e.target.value); setError(undefined); }} autoFocus={!initial} />
       <Input label={`${CODE_LABEL[type]} (recommended)`} placeholder={CODE_HINT[type]} value={code} onChange={e => { setCode(e.target.value); setError(undefined); }} />
       {fuels.length ? <Select label="Fuel" value={fuel} onValueChange={v => setFuel(v as FuelType)} options={fuels.map(f => ({ value: f, label: fuelLabels[f] }))} /> : null}
       {activity.id === "refrigerant" ? <Select label="Refrigerant" description="On the unit's nameplate or service report" value={refrigerant} onValueChange={v => setRefrigerant(v as RefrigerantType)} options={refrigerantTypes.map(r => ({ value: r, label: r }))} /> : null}

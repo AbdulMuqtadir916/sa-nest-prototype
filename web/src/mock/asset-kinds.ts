@@ -22,6 +22,16 @@ export const assetKinds: AssetKindInfo[] = [
   { kind: "electricity", type: "meter", label: "Electricity meter", plain: "Billed by Kahramaa" },
   { kind: "cooling", type: "meter", label: "Cooling meter", plain: "District cooling, e.g. Qatar Cool" },
   { kind: "heat", type: "meter", label: "Heat or steam meter", plain: "Bought heat or steam" },
+  { kind: "water", type: "meter", label: "Water meter", plain: "Mains water, billed by Kahramaa" },
+  // Scope 3: suppliers and contracts
+  { kind: "spend-food", type: "supplier", label: "Food and drink", plain: "F&B suppliers, catering" },
+  { kind: "spend-goods", type: "supplier", label: "Goods", plain: "Linen, amenities, cleaning supplies, equipment" },
+  { kind: "spend-services", type: "supplier", label: "Services", plain: "Maintenance, security, laundry, IT" },
+  { kind: "waste-landfill", type: "supplier", label: "To landfill", plain: "General waste" },
+  { kind: "waste-recycling", type: "supplier", label: "Recycled", plain: "Cardboard, plastic, glass, metal" },
+  { kind: "waste-compost", type: "supplier", label: "Composted", plain: "Food and garden waste" },
+  { kind: "waste-incineration", type: "supplier", label: "Incinerated", plain: "Clinical or hazardous waste" },
+  { kind: "travel-agency", type: "supplier", label: "Travel agency", plain: "Flights booked for work" },
 ];
 
 export const kindsOf = (type: AssetType) => assetKinds.filter(k => k.type === type);
@@ -32,3 +42,6 @@ export const refrigerantTypes: RefrigerantType[] = ["R-410A", "R-134a", "R-32", 
 
 /** Where people pick a supplier for a new meter. */
 export const meterSuppliers = ["Kahramaa", "Qatar Cool", "Marafeq Qatar", "Other"];
+
+/** The register each asset type belongs to, in words. */
+export const registerLabel: Record<AssetType, string> = { vehicle: "Vehicles", equipment: "Equipment", meter: "Meters", supplier: "Suppliers and contracts" };

@@ -33,9 +33,9 @@ export const managerMonthly = series([["Dec", 190, 560], ["Jan", 196, 575], ["Fe
 
 /** Reports saved earlier (figures frozen at the time). New ones are saved from the Reports tab (src/lib/reports.ts). */
 export const reports: ReportSnapshot[] = [
-  { id: "rep-2026-10", name: "October 2026 inventory", scope: "organisation", scopeLabel: "Organisation", periodId: "2026-10", periodLabel: "October 2026", saved: "6 Nov 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 77.3, scope1: 11.6, scope2: 65.7, coverage: 100, estimated: 0 },
-  { id: "rep-f1-2026-10", name: "Doha Hotel · October 2026", scope: "facility", facilityId: "f1", scopeLabel: "Doha Hotel", periodId: "2026-10", periodLabel: "October 2026", saved: "6 Nov 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 34.2, scope1: 6.2, scope2: 28.0, coverage: 100, estimated: 0 },
-  { id: "rep-2026-09", name: "September 2026 inventory", scope: "organisation", scopeLabel: "Organisation", periodId: "2026-09", periodLabel: "September 2026", saved: "5 Oct 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 74.4, scope1: 11.3, scope2: 63.1, coverage: 100, estimated: 0 },
+  { id: "rep-2026-10", name: "October 2026 inventory", scope: "organisation", orgId: "o1", scopeLabel: "Qatar Hotel Group", periodId: "2026-10", periodLabel: "October 2026", saved: "6 Nov 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 166.5, scope1: 11.6, scope2: 65.7, scope3: 89.1, coverage: 100, estimated: 0 },
+  { id: "rep-f1-2026-10", name: "Doha Hotel · October 2026", scope: "facility", orgId: "o1", facilityId: "f1", scopeLabel: "Doha Hotel", periodId: "2026-10", periodLabel: "October 2026", saved: "6 Nov 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 74.2, scope1: 6.2, scope2: 28.0, scope3: 40.0, coverage: 100, estimated: 0 },
+  { id: "rep-2026-09", name: "September 2026 inventory", scope: "organisation", orgId: "o1", scopeLabel: "Qatar Hotel Group", periodId: "2026-09", periodLabel: "September 2026", saved: "5 Oct 2026", savedBy: "Omar Haddad", status: "Closed period", tonnes: 159.8, scope1: 11.3, scope2: 63.1, scope3: 85.5, coverage: 100, estimated: 0 },
 ];
 
 /** Months closed and reopened before today (the ledger). */

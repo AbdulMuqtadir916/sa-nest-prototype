@@ -3,7 +3,7 @@
 /*
  * Data collection for one facility (the Engineer's default tab; reused on the facility page later).
  *   Facility card     name, type, location, area, people, month, progress
- *   Scope switch      Scope 1 / Scope 2, each with what's still missing
+ *   Scope switch      Scope 1 / 2 / 3, each with what's still missing
  *   Scope view        to add, data already added, Import and Add
  *   Full-view modals  Add (facility → what → how much → saved) and Import (template → upload → review)
  * Missing is not zero: "Nothing used" records an explicit 0.
@@ -57,8 +57,8 @@ export function DataCollection({ facility, facilities, month, canAdd: allowed, u
     {!isMonth ? <ReadOnlyNotice reason="view-only">Data is entered month by month, so this shows {monthLabel}. Totals for {month} are on Overview and Emissions.</ReadOnlyNotice> : null}
 
     {/* The scope switch sits inside the scope card, so the switch and what it controls read as one block. */}
-    <ScopeView facility={facility} scope={scope} month={monthLabel} canAdd={canAdd} canAddAsset={can(user, "asset.add", facility.id) && !period.closed}
-      switcher={<SegmentedControl label="Scope" value={String(scope)} onValueChange={v => setScope(Number(v) as Scope)} options={[segment(1), segment(2)]} />}
+    <ScopeView facility={facility} scope={scope} month={monthLabel} canAdd={canAdd} canAddAsset={canAdd && can(user, "asset.add", facility.id)}
+      switcher={<SegmentedControl label="Scope" value={String(scope)} onValueChange={v => setScope(Number(v) as Scope)} options={[segment(1), segment(2), segment(3)]} />}
       onAdd={sourceId => setAdding({ start: { facilityId: facility.id, sourceId }, key: Date.now() })}
       onImport={() => setImporting(Date.now())} />
 

@@ -10,7 +10,7 @@
 import { useMemo } from "react";
 import { activityOrder, activityTypes, findFactor, recordPeriods } from "@/mock";
 import { getPeriods } from "./periods";
-import type { ActivityRecord, ActivityType, ActivityTypeId, Asset, NotApplicable, Period, RecordVersion, Scope, VehicleKind } from "@/types/domain";
+import type { ActivityRecord, ActivityType, ActivityTypeId, Asset, NotApplicable, Period, RecordVersion, Scope, VehicleKind, SupplierKind } from "@/types/domain";
 import { useAssets, useNotApplicable } from "./assets";
 import { currentVersion, useRecords } from "./records";
 
@@ -59,7 +59,7 @@ export const tonnesOf = (s: Source, v: RecordVersion | undefined = s.current) =>
 export function factorFor(s: Pick<Source, "activityTypeId" | "asset" | "unit" | "factor">, unit: string): number {
   if (unit === s.unit) return s.factor;
   const a = s.asset;
-  return findFactor(s.activityTypeId, unit, { fuel: a?.fuel, refrigerant: a?.refrigerant, vehicleKind: a?.type === "vehicle" ? (a.kind as VehicleKind) : undefined })?.value ?? 0;
+  return findFactor(s.activityTypeId, unit, { fuel: a?.fuel, refrigerant: a?.refrigerant, vehicleKind: a?.type === "vehicle" ? (a.kind as VehicleKind) : undefined, supplierKind: a?.type === "supplier" ? (a.kind as SupplierKind) : undefined })?.value ?? 0;
 }
 
 export function buildSources(assets: Asset[], records: ActivityRecord[], na: NotApplicable[], facilityId: string, periodId: string, includeArchived = false): Source[] {
@@ -74,7 +74,7 @@ export function buildSources(assets: Asset[], records: ActivityRecord[], na: Not
       const last = find(prev);
       const current = record ? currentVersion(record) : undefined;
       const unit = current?.unit ?? asset.defaultUnit ?? (last ? currentVersion(last).unit : type.units[0].unit);
-      const factor = findFactor(typeId, unit, { fuel: asset.fuel, refrigerant: asset.refrigerant, vehicleKind: asset.type === "vehicle" ? (asset.kind as VehicleKind) : undefined });
+      const factor = findFactor(typeId, unit, { fuel: asset.fuel, refrigerant: asset.refrigerant, vehicleKind: asset.type === "vehicle" ? (asset.kind as VehicleKind) : undefined, supplierKind: asset.type === "supplier" ? (asset.kind as SupplierKind) : undefined });
       return {
         id: asset.uses.length > 1 ? `${asset.id}.${typeId}` : asset.id,
         facilityId, activityTypeId: typeId, type, scope: type.scope,

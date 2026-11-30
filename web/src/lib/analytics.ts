@@ -5,13 +5,14 @@
  * One source of truth, so Home, the facility page and Emissions can never disagree.
  *   tCO₂e of a record   = current value × factor (asset's fuel / refrigerant / vehicle kind, record's unit) ÷ 1000
  *   coverage            = sources with a value ÷ sources expected (not applicable ones don't count; estimates count)
- *   series              = monthly Scope 1 / Scope 2, the open month marked incomplete (never drawn as a drop)
+ *   tonnes              = Scope 1 + Scope 2 + Scope 3 (each also given on its own; Scope 3 is the value chain, **Needs PO**)
+ *   series              = monthly Scope 1 / 2 / 3, the open month marked incomplete (never drawn as a drop)
  * A backend would serve these as aggregates; the shapes are what screens need.
  */
 import { useMemo } from "react";
 import { activityTypes, findFactor, periodShort } from "@/mock";
 import { useFacilities } from "./people";
-import type { ActivityRecord, ActivityTypeId, Asset, Facility, MonthlyEmissions, Scope, VehicleKind } from "@/types/domain";
+import type { ActivityRecord, ActivityTypeId, Asset, Facility, MonthlyEmissions, Scope, SupplierKind, VehicleKind } from "@/types/domain";
 import { useAssets } from "./assets";
 import { currentVersion, useRecords } from "./records";
 import { usePeriods } from "./periods";
@@ -20,7 +21,7 @@ import { periodFor, progressOf, useSourcesByFacility, type Progress } from "./so
 export function recordTonnes(record: ActivityRecord, asset: Asset | undefined): number {
   const v = currentVersion(record);
   if (!asset || !v.value) return 0;
-  const f = findFactor(record.activityTypeId, v.unit, { fuel: asset.fuel, refrigerant: asset.refrigerant, vehicleKind: asset.type === "vehicle" ? (asset.kind as VehicleKind) : undefined });
+  const f = findFactor(record.activityTypeId, v.unit, { fuel: asset.fuel, refrigerant: asset.refrigerant, vehicleKind: asset.type === "vehicle" ? (asset.kind as VehicleKind) : undefined, supplierKind: asset.type === "supplier" ? (asset.kind as SupplierKind) : undefined });
   return (v.value * (f?.value ?? 0)) / 1000;
 }
 
@@ -33,6 +34,8 @@ export interface EmissionsSummary {
   tonnes: number;
   scope1: number;
   scope2: number;
+  /** Value chain: water, purchases, waste, business travel. */
+  scope3: number;
   done: number;
   total: number;
   estimated: number;
@@ -78,6 +81,7 @@ export function useEmissions(facilityIds: string[], period: string): EmissionsSu
     const total = byFacility.reduce((s, f) => s + f.total, 0);
     const scope1 = tonnesBy(r => r.period === p.id && activityTypes[r.activityTypeId].scope === 1);
     const scope2 = tonnesBy(r => r.period === p.id && activityTypes[r.activityTypeId].scope === 2);
+    const scope3 = tonnesBy(r => r.period === p.id && activityTypes[r.activityTypeId].scope === 3);
 
     const byActivity = (Object.keys(activityTypes) as ActivityTypeId[])
       .map(id => ({ activityTypeId: id, scope: activityTypes[id].scope, tonnes: tonnesBy(r => r.period === p.id && r.activityTypeId === id) }))
@@ -90,6 +94,7 @@ export function useEmissions(facilityIds: string[], period: string): EmissionsSu
       // Unrounded: the chart rounds the total once, so it matches every other screen.
       scope1: tonnesBy(r => r.period === w.id && activityTypes[r.activityTypeId].scope === 1),
       scope2: tonnesBy(r => r.period === w.id && activityTypes[r.activityTypeId].scope === 2),
+      scope3: tonnesBy(r => r.period === w.id && activityTypes[r.activityTypeId].scope === 3),
       incomplete: !w.closed,
     }));
 
@@ -104,12 +109,12 @@ export function useEmissions(facilityIds: string[], period: string): EmissionsSu
     const ytdLike = tonnesBy(comparable(year));
     const ytdPrevious = tonnesBy(comparable(prevYear));
     const previousMonth = periods[at + 1]?.id;
-    const tonnes = scope1 + scope2;
+    const tonnes = scope1 + scope2 + scope3;
     // A month still being collected isn't a drop: only compare months that are complete.
     const complete = total > 0 && done === total;
 
     return {
-      periodId: p.id, periodLabel: p.label, tonnes, scope1, scope2, done, total,
+      periodId: p.id, periodLabel: p.label, tonnes, scope1, scope2, scope3, done, total,
       estimated: byFacility.reduce((s, f) => s + f.estimated, 0),
       coverage: total ? Math.round((done / total) * 100) : 0,
       byFacility, byActivity, series, ytd, ytdPrevious, ytdChange: pct(ytdLike, ytdPrevious),

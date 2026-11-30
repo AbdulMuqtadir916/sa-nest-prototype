@@ -29,6 +29,7 @@ const ENTERED_BY: Record<string, string> = { f1: "Yusuf Ali", f2: "Priya Menon",
 const EVIDENCE: Record<ActivityTypeId, string> = {
   "stationary-fuel": "fuel-delivery", vehicle: "fuel-card", gas: "gas-invoice", refrigerant: "service-report",
   electricity: "kahramaa-bill", cooling: "cooling-invoice", heat: "heat-invoice",
+  water: "water-bill", purchases: "purchase-ledger", waste: "waste-collection-report", travel: "travel-statement",
 };
 const FIXED_ON: Record<string, string> = { "2026-11": "26 Nov 2026", "2026-10": "4 Nov 2026", "2026-09": "3 Oct 2026" };
 /** Doha time (UTC+3) for the timeline. */
@@ -75,6 +76,32 @@ const seeds: Seed[] = [
   { assetId: "a-f3-mtr", oct: 27400, nov: 28000, novEstimated: true },
   { assetId: "a-f3-cool", oct: 6000 },
 
+  { assetId: "a-f4-gen", oct: 60, nov: 55 },
+  { assetId: "a-f4-mtr", oct: 14500, nov: 15000 },
+
+  { assetId: "a-f5-gen", oct: 520 },
+  { assetId: "a-f5-chiller", oct: 3 },
+  { assetId: "a-f5-mtr", oct: 61000, nov: 63500 },
+  { assetId: "a-f5-cool", oct: 15800 },
+
+  // Scope 3
+  { assetId: "a-f1-water", oct: 4200, nov: 4300 },
+  { assetId: "a-f1-fnb", oct: 182000 },
+  { assetId: "a-f1-waste", oct: 18, nov: 17 },
+  { assetId: "a-f1-recycle", oct: 6, nov: 6 },
+  { assetId: "a-f2-water", oct: 3100, nov: 3200 },
+  { assetId: "a-f2-fnb", oct: 141000, nov: 138000 },
+  { assetId: "a-f2-waste", oct: 14 },
+  { assetId: "a-f3-water", oct: 2300, nov: 2350 },
+  { assetId: "a-f3-waste", oct: 9 },
+  { assetId: "a-f4-water", oct: 900, nov: 950 },
+  { assetId: "a-f4-clinical", oct: 1.2, nov: 1.3 },
+  { assetId: "a-f5-water", oct: 3800, nov: 3900 },
+  { assetId: "a-f5-supplies", oct: 220000 },
+  { assetId: "a-f5-clinical", oct: 4.5, nov: 4.6 },
+  { assetId: "a-f5-waste", oct: 7 },
+  { assetId: "a-org-travel", oct: 85000, nov: 64000 },
+
   { assetId: "a-org-van", oct: 260, nov: 240 },
   { assetId: "a-org-truck1", oct: 1240, unit: "km" },
   { assetId: "a-org-truck2", oct: 310, nov: 330 },
@@ -101,7 +128,9 @@ function build(seed: Seed): ActivityRecord[] {
     id: `r-${asset.id}-${period}`, facilityId: asset.facilityId, assetId: asset.id, activityTypeId, period, versions,
   });
 
-  const sepValue = Math.round(seed.oct * 0.96);
+  // Small quantities (tonnes of waste) keep one decimal; the rest are whole numbers.
+  const round = (n: number) => (seed.oct < 50 ? Math.round(n * 10) / 10 : Math.round(n));
+  const sepValue = round(seed.oct * 0.96);
   const history = recordPeriods.slice(3).filter(p => p.id >= from).map(p => {
     const m = Number(p.id.slice(5)) - 1;
     const year = p.id.startsWith("2025") ? 1.04 : 1;
@@ -111,7 +140,7 @@ function build(seed: Seed): ActivityRecord[] {
       return record(p.id, [topUp ? version(p.id, Math.max(1, Math.round(seed.oct * noise(p.id + asset.id) * 1.5))) : version(p.id, 0, { nothingUsed: true, evidence: undefined })]);
     }
     const season = seasonal(activityTypeId) ? SEASON[m] : 1;
-    return record(p.id, [version(p.id, Math.round(sepValue * season * year * noise(p.id + asset.id)))]);
+    return record(p.id, [version(p.id, round(sepValue * season * year * noise(p.id + asset.id)))]);
   });
 
   const sep = "2026-09" >= from ? [record("2026-09", [version("2026-09", sepValue, seed.noSeptemberEvidence ? { evidence: undefined } : {})])] : [];

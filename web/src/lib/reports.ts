@@ -18,16 +18,16 @@ const subscribe = (l: () => void) => { listeners.add(l); return () => { listener
 /** Newest first. */
 export const useReports = (): ReportSnapshot[] => useSyncExternalStore(subscribe, () => store, () => store);
 
-export function saveReport(user: User, summary: EmissionsSummary, scope: { facilityId?: string; label: string }, closed: boolean): { ok: true; report: ReportSnapshot } | { ok: false; error: string } {
+export function saveReport(user: User, summary: EmissionsSummary, scope: { orgId?: string; facilityId?: string; label: string }, closed: boolean): { ok: true; report: ReportSnapshot } | { ok: false; error: string } {
   if (!can(user, "facility.manage")) return { ok: false, error: "Only an Org Admin can save reports." };
   const report: ReportSnapshot = {
     id: `rep-${scope.facilityId ?? "org"}-${summary.periodId}-${Date.now()}`,
-    name: scope.facilityId ? `${scope.label} · ${summary.periodLabel}` : `${summary.periodLabel} inventory`,
-    scope: scope.facilityId ? "facility" : "organisation", facilityId: scope.facilityId, scopeLabel: scope.label,
+    name: scope.facilityId ? `${scope.label} · ${summary.periodLabel}` : `${scope.label} · ${summary.periodLabel} inventory`,
+    scope: scope.facilityId ? "facility" : "organisation", orgId: scope.orgId, facilityId: scope.facilityId, scopeLabel: scope.label,
     periodId: summary.periodId, periodLabel: summary.periodLabel,
     saved: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }), savedBy: user.name,
     status: closed ? "Closed period" : "Open period (draft)",
-    tonnes: Math.round(summary.tonnes * 10) / 10, scope1: Math.round(summary.scope1 * 10) / 10, scope2: Math.round(summary.scope2 * 10) / 10,
+    tonnes: Math.round(summary.tonnes * 10) / 10, scope1: Math.round(summary.scope1 * 10) / 10, scope2: Math.round(summary.scope2 * 10) / 10, scope3: Math.round(summary.scope3 * 10) / 10,
     coverage: summary.coverage, estimated: summary.estimated,
   };
   store = [report, ...store];

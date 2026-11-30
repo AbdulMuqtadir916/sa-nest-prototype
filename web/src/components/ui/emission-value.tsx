@@ -18,6 +18,11 @@ export function formatAmount(value: number, decimals = 1) {
   return value.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
+/** A quantity people entered (litres, kWh, tonnes of waste): whole numbers stay whole, decimals are kept (up to 2). */
+export function formatQuantity(value: number) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
 export function EmissionValue({ value, unit = "tCO₂e", decimals = 1, size = "md", basis }: EmissionValueProps) {
   return <span className={styles.emission} data-size={size}>
     {value === null

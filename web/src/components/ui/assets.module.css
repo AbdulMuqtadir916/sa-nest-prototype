@@ -40,7 +40,8 @@
 .pickerDescription { color: var(--text-muted); font-size: var(--sn-text-xs); }
 
 /* TaskColumns */
-.taskColumns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: var(--sn-space-4); }
+.taskColumns { display: grid; gap: var(--sn-space-5); }
+.taskColumn + .taskColumn { padding-top: var(--sn-space-4); border-top: 1px solid var(--border-subtle); }
 .taskColumn { display: grid; align-content: start; gap: var(--sn-space-2); }
 .taskHead { display: flex; align-items: center; gap: var(--sn-space-2); color: var(--sn-status-missing); }
 .taskColumn[data-kind="done"] .taskHead { color: var(--sn-status-complete); }

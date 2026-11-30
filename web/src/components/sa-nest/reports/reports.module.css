@@ -16,6 +16,7 @@
 .ledger summary { cursor: pointer; }
 .ledger ul { display: grid; gap: 4px; margin: var(--sn-space-2) 0 0; padding: 0; list-style: none; }
 .ledger b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
+.empty { margin: 0; padding: var(--sn-space-3) var(--sn-space-2); color: var(--text-secondary); font-size: var(--sn-text-sm); }
 .reports li { display: grid; grid-template-columns: minmax(0, 1.6fr) 120px minmax(0, 1fr) auto; align-items: center; gap: var(--sn-space-3); padding: var(--sn-space-3) var(--sn-space-2); border-bottom: 1px solid var(--border-subtle); }
 .reports li:last-child { border-bottom: 0; }
 .reportFigure { display: grid; color: var(--foreground); font-size: var(--sn-text-sm); }

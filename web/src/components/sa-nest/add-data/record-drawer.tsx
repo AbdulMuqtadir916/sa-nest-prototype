@@ -6,7 +6,7 @@
  * Editing is offered only in the open month, to people who can add data; it adds a version, never overwrites.
  */
 import { FileText, Lock } from "lucide-react";
-import { Button, Drawer, DrawerContent, EmissionValue, EstimatedBadge, StatusBadge, Timeline, formatAmount, type TimelineEvent } from "@/components/ui";
+import { Button, Drawer, DrawerContent, EmissionValue, EstimatedBadge, StatusBadge, Timeline, formatQuantity, type TimelineEvent } from "@/components/ui";
 import { periodLabel } from "@/mock";
 import { usePeriods } from "@/lib/periods";
 import { currentVersion } from "@/lib/records";
@@ -18,7 +18,7 @@ import styles from "./add-data.module.css";
 /** Reference time for "today" in the timeline, read once (the prototype has no ticking clock). */
 const NOW = Date.now();
 
-const amountOf = (v: RecordVersion) => (v.nothingUsed || v.value === 0 ? "nothing used" : `${formatAmount(v.value, 0)} ${v.unit}`);
+const amountOf = (v: RecordVersion) => (v.nothingUsed || v.value === 0 ? "nothing used" : `${formatQuantity(v.value)} ${v.unit}`);
 
 function titleOf(v: RecordVersion, previous?: RecordVersion) {
   if (!previous) return v.basis === "estimated" ? `estimated ${amountOf(v)}` : v.nothingUsed ? "recorded nothing used" : `submitted ${amountOf(v)}`;
@@ -60,8 +60,8 @@ export function RecordDrawer({ record, source, open, onOpenChange, canEdit, onEd
         </div>
 
         <div className={styles.drawerValue}>
-          <span className="num">{v.nothingUsed || v.value === 0 ? "Nothing used" : `${formatAmount(v.value, 0)} ${v.unit}`}</span>
-          <EmissionValue value={tonnesOf(source, v)} decimals={2} size="md" basis={`${formatAmount(v.value, 0)} ${v.unit} × ${factorFor(source, v.unit)} kgCO₂e per ${v.unit} ÷ 1,000`} />
+          <span className="num">{v.nothingUsed || v.value === 0 ? "Nothing used" : `${formatQuantity(v.value)} ${v.unit}`}</span>
+          <EmissionValue value={tonnesOf(source, v)} decimals={2} size="md" basis={`${formatQuantity(v.value)} ${v.unit} × ${factorFor(source, v.unit)} kgCO₂e per ${v.unit} ÷ 1,000`} />
         </div>
 
         <dl className={styles.drawerFacts}>

@@ -2,9 +2,12 @@
 import type { ActionItem, CustomerOrg, Organisation, PlanTier } from "@/types/domain";
 
 export const organisations: Organisation[] = [
-  { id: "o1", name: "Qatar Hotel Group", mark: "QH" },
-  { id: "o2", name: "Gulf Healthcare Group", mark: "GH" },
+  { id: "o1", name: "Qatar Hotel Group", mark: "QH", sector: "Hospitality", country: "Qatar", createdOn: "12 Jan 2025" },
+  { id: "o2", name: "Gulf Healthcare Group", mark: "GH", sector: "Healthcare", country: "Qatar", createdOn: "3 Feb 2025" },
 ];
+
+/** How many organisations an Org Admin can run, and facilities per organisation. **Needs PO** (replaces the plan's facility limit) */
+export const accountLimits = { organisations: 10, facilitiesPerOrganisation: 10 };
 export const findOrganisation = (id: string) => organisations.find(o => o.id === id);
 
 export const customerOrgs: CustomerOrg[] = [

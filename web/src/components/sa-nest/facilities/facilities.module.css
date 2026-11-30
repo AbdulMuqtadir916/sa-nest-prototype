@@ -14,6 +14,7 @@
 .cardTitle b { color: var(--foreground); font-size: var(--sn-text-lg); font-weight: var(--sn-weight-medium); }
 .typeTag { padding: 1px 7px; border-radius: var(--sn-radius-tag); background: var(--sn-purple-50); color: var(--sn-purple-700); font-size: var(--sn-text-xs); font-weight: var(--sn-weight-medium); white-space: nowrap; }
 .chevron { flex: none; color: var(--text-muted); }
+.orgTag { padding: 1px 7px; border-radius: var(--sn-radius-tag); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--sn-text-xs); white-space: nowrap; }
 .where { display: flex; align-items: center; gap: 5px; color: var(--text-secondary); font-size: var(--sn-text-sm); }
 .cardFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sn-space-2); }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -54,6 +55,15 @@ section.people li { display: flex; align-items: center; gap: var(--sn-space-3); 
 section.people li > span:nth-child(2) { display: grid; flex: 1; font-size: var(--sn-text-sm); }
 section.people li b { color: var(--foreground); font-weight: var(--sn-weight-medium); }
 section.people li small { color: var(--text-muted); font-size: var(--sn-text-xs); }
+.peopleHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sn-space-3); }
+.peopleHead p { color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.notice { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-green-50); color: var(--sn-green-800); font-size: var(--sn-text-sm); }
+.notice[data-error] { background: var(--sn-amber-50); color: var(--sn-amber-900); }
+.peopleDialog { max-width: 560px; }
+.peopleDialogBody { display: grid; gap: var(--sn-space-4); }
+.twoCol { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sn-space-4); }
+.error { color: var(--sn-status-error); font-size: var(--sn-text-sm); }
+.dialogActions { display: flex; justify-content: flex-end; gap: var(--sn-space-2); }
 .warnLine { padding: var(--sn-space-2) var(--sn-space-3); border-radius: var(--sn-radius-control); background: var(--sn-amber-50); color: var(--sn-amber-900); font-size: var(--sn-text-sm); }
 
 /* ── Assets ── */

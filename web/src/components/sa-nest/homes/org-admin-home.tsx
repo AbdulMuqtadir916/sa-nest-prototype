@@ -2,31 +2,30 @@
 
 /*
  * Org Admin Home: run the organisation (IA.md §5). Everything across the organisation, with actions.
+ * No Add data here: only Engineers add data (Needs PO).
  * Every number is live from the records (lib/analytics.ts), so it matches Facilities and Emissions.
  */
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Badge, Button, KpiCard, Panel, Progress, SegmentedControl, StackedBarChart } from "@/components/ui";
+import { Badge, KpiCard, Panel, Progress, SegmentedControl, StackedBarChart } from "@/components/ui";
 import { orgAdminActions } from "@/mock";
-import { activeFacilities, useFacilities } from "@/lib/people";
+import { useScopedFacilities } from "@/lib/organisations";
 import { useEmissions } from "@/lib/analytics";
 import type { ActionItem, ActionTarget, User } from "@/types/domain";
-import { AddDataFlow } from "../add-data/add-data-flow";
 import { ActionList, FacilityProgressList, OpenButton, ScopeSplit } from "./shared";
 import styles from "./homes.module.css";
 
-export function OrgAdminHome({ period, user, onNavigate }: { period: string; user: User; onNavigate?: (target: ActionTarget) => void }) {
+export function OrgAdminHome({ period, onNavigate }: { period: string; user: User; onNavigate?: (target: ActionTarget) => void }) {
   const [range, setRange] = useState("month");
-  const [adding, setAdding] = useState<number | null>(null);
-  const facilities = activeFacilities(useFacilities());
+  const facilities = useScopedFacilities();
   const e = useEmissions(facilities.map(f => f.id), period);
   const share1 = e.tonnes ? Math.round((e.scope1 / e.tonnes) * 100) : 0;
+  const share3 = e.tonnes ? Math.round((e.scope3 / e.tonnes) * 100) : 0;
 
   // Data actions first (live), then people and plan.
   const dataActions: ActionItem[] = [
     ...e.byFacility.filter(f => f.total && f.done < f.total).map(f => ({
       title: `${f.facility.name}: ${f.total - f.done} missing for ${e.periodLabel}`,
-      detail: f.facility.engineers.length ? `Submitted by ${f.facility.engineers.join(", ")}` : f.facility.id === "org" ? "Organisation-wide: you enter this" : "No Engineer assigned yet",
+      detail: f.facility.engineers.length ? `Submitted by ${f.facility.engineers.join(", ")}` : f.facility.id === "org" ? "Organisation-wide: no Engineer can enter this yet" : "No Engineer assigned: assign one so data can be added",
       action: "Open", primary: !f.facility.engineers.length && f.facility.id !== "org", tone: "warning" as const, icon: "alert" as const, target: "facilities" as const,
     })),
     ...(e.estimated ? [{ title: `${e.estimated} estimated ${e.estimated === 1 ? "value" : "values"} to replace`, detail: "Swap in the bill when it arrives", action: "Open", tone: "info" as const, icon: "alert" as const, target: "facilities" as const }] : []),
@@ -41,8 +40,8 @@ export function OrgAdminHome({ period, user, onNavigate }: { period: string; use
       <KpiCard label="Data coverage" value={e.coverage} suffix="%" change={e.coverage === 100 ? "Complete" : e.coverage >= 75 ? "On track" : "Behind"} context={`${e.total - e.done} ${e.total - e.done === 1 ? "source" : "sources"} still missing`}>
         <Progress value={e.coverage} aria-label="Data coverage" data-remainder="hatch" className={styles.coverage} />
       </KpiCard>
-      <KpiCard label="Scope 1 share" value={share1} suffix="%" context={`Scope 2 (location-based) is the other ${100 - share1}%`}>
-        <ScopeSplit scope1={share1} scope2={100 - share1} />
+      <KpiCard label="Scope 3 share" value={share3} suffix="%" context={`Value chain · Scope 1 ${share1}% · Scope 2 ${100 - share1 - share3}% (location-based)`}>
+        <ScopeSplit scope1={e.scope1} scope2={e.scope2} scope3={e.scope3} />
       </KpiCard>
     </section>
 
@@ -59,11 +58,9 @@ export function OrgAdminHome({ period, user, onNavigate }: { period: string; use
     </div>
 
     <Panel title={`Facilities · ${e.periodLabel}`} className={styles.below} actions={<>
-      <Button variant="primary" size="sm" onClick={() => setAdding(Date.now())}><Plus size={14} />Add data</Button>
-      <OpenButton label="Open Facilities" onClick={() => onNavigate?.("facilities")} />
+      <OpenButton label="Open Organisations" onClick={() => onNavigate?.("facilities")} />
     </>}>
       <FacilityProgressList items={e.byFacility} />
     </Panel>
-    {adding ? <AddDataFlow key={adding} open onOpenChange={o => { if (!o) setAdding(null); }} facilities={facilities} month={period} start={{}} user={user} /> : null}
   </>;
 }

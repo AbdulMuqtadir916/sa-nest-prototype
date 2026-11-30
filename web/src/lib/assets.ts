@@ -32,7 +32,7 @@ export function useNotApplicable(): NotApplicable[] {
 }
 
 export function markNotApplicable(user: User, facilityId: string, activityTypeId: ActivityTypeId, reason: string): { ok: true } | { ok: false; error: string } {
-  if (!can(user, "asset.add", facilityId)) return { ok: false, error: "Only an Org Admin can mark a category as not applicable." };
+  if (!can(user, "asset.manage", facilityId)) return { ok: false, error: "Only an Org Admin can mark a category as not applicable." };
   if (!reason.trim()) return { ok: false, error: "Say why it doesn't apply, for example \"Chillers removed in the 2026 refit\"." };
   naStore = [...naStore.filter(n => !(n.facilityId === facilityId && n.activityTypeId === activityTypeId)), { facilityId, activityTypeId, reason: reason.trim(), by: user.name, on: todayLabel() }];
   naListeners.forEach(l => l());
@@ -42,7 +42,7 @@ export function markNotApplicable(user: User, facilityId: string, activityTypeId
 export type AddAssetResult = { ok: true; asset: Asset } | { ok: false; error: string };
 
 export function addAsset(user: User, asset: Omit<Asset, "id" | "addedBy" | "addedOn">): AddAssetResult {
-  if (!can(user, "asset.add", asset.facilityId)) return { ok: false, error: "Only an Org Admin can add vehicles, equipment or meters. Ask your Org Admin to add it." };
+  if (!can(user, "asset.add", asset.facilityId)) return { ok: false, error: "Only an Org Admin, or an Engineer at this facility, can add vehicles, equipment or meters." };
   const name = asset.name.trim();
   if (!name) return { ok: false, error: "Give it a name, such as \"Delivery truck 03\"." };
   const code = asset.code?.trim();
@@ -63,7 +63,7 @@ export function addAsset(user: User, asset: Omit<Asset, "id" | "addedBy" | "adde
 export function archiveAsset(user: User, assetId: string): AddAssetResult {
   const asset = store.find(a => a.id === assetId);
   if (!asset) return { ok: false, error: "That asset no longer exists." };
-  if (!can(user, "asset.add", asset.facilityId)) return { ok: false, error: "Only an Org Admin can archive vehicles, equipment or meters." };
+  if (!can(user, "asset.manage", asset.facilityId)) return { ok: false, error: "Only an Org Admin can archive vehicles, equipment or meters." };
   const archived: Asset = { ...asset, archived: true };
   store = store.map(a => (a.id === assetId ? archived : a));
   listeners.forEach(l => l());

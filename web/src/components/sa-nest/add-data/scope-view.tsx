@@ -11,13 +11,13 @@
  */
 import { useState } from "react";
 import { FileText, History, Plus, Upload } from "lucide-react";
-import { Button, DataTable, EmptyState, EstimatedBadge, ScopeTag, Select, StatusBadge, TaskColumns, formatAmount, type DataColumn, type TaskItem } from "@/components/ui";
+import { Button, DataTable, EmptyState, EstimatedBadge, ScopeTag, Select, StatusBadge, TaskColumns, formatAmount, formatQuantity, type DataColumn, type TaskItem } from "@/components/ui";
 import { activityOrder, activityTypes, periodLabel } from "@/mock";
 import { usePeriods } from "@/lib/periods";
 import { currentVersion, useRecords } from "@/lib/records";
 import { periodFor, recordsOf, tasksOf, tonnesOf, useSources, type Source } from "@/lib/sources";
 import type { ActivityRecord, Facility, Scope } from "@/types/domain";
-import { SCOPE_TITLE } from "./add-data-flow";
+import { SCOPE_TITLE, activityPicture } from "./activity-picture";
 import { RecordDrawer } from "./record-drawer";
 import { SourceImage } from "./source-card";
 import styles from "./add-data.module.css";
@@ -32,10 +32,10 @@ const ALL = "all";
 function toTask(s: Source): TaskItem {
   const v = s.current;
   return {
-    id: s.id, name: s.name, code: s.code, src: s.type.image,
+    id: s.id, name: s.name, code: s.code, ...activityPicture(s.activityTypeId),
     detail: v
-      ? (v.nothingUsed || v.value === 0 ? "Nothing used" : `${formatAmount(v.value, 0)} ${v.unit} · ${formatAmount(tonnesOf(s), 2)} tCO₂e`)
-      : s.lastMonth ? `${s.type.label} · last month ${formatAmount(s.lastMonth, 0)} ${s.lastUnit ?? s.unit}` : `${s.type.label} · no data last month`,
+      ? (v.nothingUsed || v.value === 0 ? "Nothing used" : `${formatQuantity(v.value)} ${v.unit} · ${formatAmount(tonnesOf(s), 2)} tCO₂e`)
+      : s.lastMonth ? `${s.type.label} · last month ${formatQuantity(s.lastMonth)} ${s.lastUnit ?? s.unit}` : `${s.type.label} · no data last month`,
     badges: v ? <>{v.basis === "estimated" ? <EstimatedBadge /> : null}{s.record && s.record.versions.length > 1 ? <StatusBadge status="revised" /> : null}</> : undefined,
   };
 }
@@ -44,7 +44,7 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
   facility: Facility; scope: Scope; month: string; canAdd: boolean;
   /** Org Admin: can set up the first asset when nothing is set up yet. */
   canAddAsset?: boolean;
-  /** The Scope 1 / Scope 2 switch, shown as the card's first row (it replaces the scope tag). */
+  /** The Scope 1 / 2 / 3 switch, shown as the card's first row (it replaces the scope tag). */
   switcher?: React.ReactNode;
   /** Open the add flow, optionally at a source (to add or edit it). */
   onAdd: (sourceId?: string) => void;
@@ -93,7 +93,7 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
   const columns: DataColumn<RecordRow>[] = [
     { key: "source", label: "Asset", render: (_, r) => <span className={styles.cellSource}><SourceImage kind={r.source.activityTypeId} size={36} /><span><b>{r.source.name}</b><small>{[r.source.code, r.source.archived ? "Archived" : undefined].filter(Boolean).join(" · ")}</small></span></span> },
     { key: "periodId", label: "Month", sortable: true, render: (_, r) => r.period },
-    { key: "value", label: "Amount", sortable: true, numeric: true, render: (_, r) => <span className="num">{r.nothingUsed || r.value === 0 ? "Nothing used" : `${formatAmount(r.value, 0)} ${r.unit}`}</span> },
+    { key: "value", label: "Amount", sortable: true, numeric: true, render: (_, r) => <span className="num">{r.nothingUsed || r.value === 0 ? "Nothing used" : `${formatQuantity(r.value)} ${r.unit}`}</span> },
     { key: "tonnes", label: "tCO₂e", sortable: true, numeric: true, render: v => <span className="num">{formatAmount(v as number, 2)}</span> },
     { key: "enteredBy", label: "Entered by", render: (_, r) => <span className={styles.cellStack}>{r.enteredBy}<small>{r.enteredOn}</small></span> },
     { key: "evidence", label: "Evidence", render: v => v ? <span className={styles.evidence}><FileText size={13} aria-hidden="true" />{String(v)}</span> : <span className={styles.noEvidence}>None</span> },
@@ -116,7 +116,7 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
       <div>
         {switcher ? null : <ScopeTag scope={scope} />}
         <h2>{SCOPE_TITLE[scope]}</h2>
-        <p>{scope === 1 ? "Fuel burned on site or in your own vehicles, and refrigerant added to cooling equipment." : "Electricity, cooling, heat or steam bought from a supplier."}</p>
+        <p>{scope === 1 ? "Fuel burned on site or in your own vehicles, and refrigerant added to cooling equipment." : scope === 2 ? "Electricity, cooling, heat or steam bought from a supplier." : "Emissions from outside your walls that your activity causes: the water you use, what you buy, the waste you send away and work flights."}</p>
       </div>
       {canAdd && counted.length ? <div className={styles.headActions}>
         <Button variant="secondary" onClick={onImport}><Upload size={15} />Import</Button>
@@ -129,8 +129,8 @@ export function ScopeView({ facility, scope, month, canAdd, canAddAsset = false,
           description={notApplicable.length
             ? `Every Scope ${scope} category is marked not applicable: ${notApplicable.map(s => `${s.name.toLowerCase()} (${s.notApplicable})`).join("; ")}.`
             : canAddAsset
-              ? `Add the first ${scope === 1 ? "vehicle or piece of equipment, such as a generator" : "meter, such as the Kahramaa electricity meter"}. It then asks for data every month.`
-              : `Nothing here asks for data yet. Ask your Org Admin to add ${scope === 1 ? "the vehicles or equipment" : "the meters"} this facility uses.`}
+              ? `Add the first ${scope === 1 ? "vehicle or piece of equipment, such as a generator" : scope === 2 ? "meter, such as the Kahramaa electricity meter" : "water meter, supplier or waste contract"}. It then asks for data every month.`
+              : `Nothing here asks for data yet. Ask your Org Admin to add ${scope === 1 ? "the vehicles or equipment" : scope === 2 ? "the meters" : "the water meter, suppliers and waste contracts"} this facility uses.`}
           action={canAddAsset && !notApplicable.length ? <Button variant="primary" onClick={() => onAdd()}><Plus size={15} />Set up Scope {scope}</Button> : undefined} />
       : <>
     <div className={styles.monthHead}>

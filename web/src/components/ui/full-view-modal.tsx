@@ -2,7 +2,7 @@
 
 /*
  * FullViewModal: Arc Dialog stretched to fill the screen (16px margin on desktop, edge to edge on phones).
- * For focused, multi-step tasks such as adding or importing Scope 1 and Scope 2 data.
+ * For focused, multi-step tasks such as adding or importing Scope 1, 2 and 3 data.
  * Header (title, description, close) comes from Arc; `aside` adds a fixed left column for context.
  */
 import { Dialog, DialogContent } from "@/components/arc/dialog/dialog";

@@ -48,7 +48,7 @@ export default function LoginPage() {
       <div className={styles.brandScrim} aria-hidden="true" />
       <div className={styles.brandTop}><Image src="/images/sa-nest-symbol.png" alt="" width={32} height={32} className={styles.logo} />SA Nest</div>
       <div className={styles.brandCopy}>
-        <h1>Carbon accounting for Scope 1 and Scope 2.</h1>
+        <h1>Carbon accounting for Scope 1, 2 and 3.</h1>
         <p>Collect each facility&rsquo;s monthly data, see your footprint, and report with confidence.</p>
       </div>
     </aside>

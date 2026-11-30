@@ -7,11 +7,12 @@
  *   · Each Engineer reports to exactly one Manager. Each organisation keeps at least one active Org Admin.
  *   · A Manager with direct reports can't be deactivated until they are reassigned.
  *   · Plan limits block adding and never delete. Pending invitations count; deactivated people and archived facilities don't.
+ *   · Facilities: up to 10 per organisation (accountLimits, **Needs PO**), instead of the plan's facility count.
  *     Engineers count at every facility they're assigned to.
  * A facility's Managers and Engineers are worked out from people, so an assignment shows up everywhere at once.
  */
 import { useSyncExternalStore } from "react";
-import { facilities as facilitySeed, people as peopleSeed, planTiers } from "@/mock";
+import { accountLimits, facilities as facilitySeed, people as peopleSeed, planTiers } from "@/mock";
 import type { Facility, Person, RoleId, User } from "@/types/domain";
 import { ORG_WIDE, can } from "./roles";
 
@@ -48,11 +49,14 @@ export const findFacilityLive = (id: string) => snapshot.find(f => f.id === id);
 export const activeFacilities = (list: Facility[]) => list.filter(f => !f.archived);
 
 export interface Usage { label: string; used: number; limit: number }
-export function usageOf(ps: Person[], fs: Facility[]): Usage[] {
+const sitesOf = (fs: Facility[], orgId: string) => fs.filter(f => f.orgId === orgId && !f.archived && f.id !== ORG_WIDE);
+const PER_ORG = accountLimits.facilitiesPerOrganisation;
+
+export function usageOf(ps: Person[], fs: Facility[], orgId = "o1"): Usage[] {
   const live = ps.filter(counts);
   const engineersMax = Math.max(0, ...fs.filter(f => !f.archived && f.id !== ORG_WIDE).map(f => live.filter(p => p.role === "engineer" && p.facilityIds.includes(f.id)).length));
   return [
-    { label: "Facilities", used: fs.filter(f => !f.archived && f.id !== ORG_WIDE).length, limit: PLAN.facilities },
+    { label: "Facilities in this organisation", used: sitesOf(fs, orgId).length, limit: PER_ORG },
     { label: "Org Admins", used: live.filter(p => p.role === "org-admin").length, limit: PLAN.orgAdmins },
     { label: "CXOs", used: live.filter(p => p.role === "cxo").length, limit: PLAN.cxos },
     { label: "Managers", used: live.filter(p => p.role === "manager").length, limit: PLAN.managers },
@@ -75,14 +79,14 @@ function limitError(role: RoleId, facilityIds: string[], ignoreId?: string): str
   return null;
 }
 
-export function invitePerson(user: User, input: { name: string; email: string; role: Person["role"]; facilityIds: string[]; reportsTo?: string }): Result {
+export function invitePerson(user: User, input: { orgId?: string; name: string; email: string; role: Person["role"]; facilityIds: string[]; reportsTo?: string }): Result {
   const d = deny(user); if (d) return d;
   if (!input.name.trim()) return { ok: false, error: "Enter their name." };
   if (!/^\S+@\S+\.\S+$/.test(input.email.trim())) return { ok: false, error: "Enter an email address, like name@company.com." };
   if (people.some(p => p.email.toLowerCase() === input.email.trim().toLowerCase() && p.status !== "deactivated")) return { ok: false, error: "Someone with that email is already here." };
   if (input.role === "engineer" && !input.reportsTo) return { ok: false, error: "Choose the Manager this Engineer reports to." };
   const limit = limitError(input.role, input.facilityIds); if (limit) return { ok: false, error: limit };
-  const person: Person = { id: `p-${Date.now()}`, name: input.name.trim(), email: input.email.trim(), role: input.role, orgId: "o1",
+  const person: Person = { id: `p-${Date.now()}`, name: input.name.trim(), email: input.email.trim(), role: input.role, orgId: input.orgId ?? "o1",
     facilityIds: input.role === "manager" || input.role === "engineer" ? input.facilityIds : [], reportsTo: input.role === "engineer" ? input.reportsTo : undefined, status: "invited", since: today() };
   people = [...people, person]; refresh();
   return { ok: true, message: `Invitation sent to ${person.email}. They count toward your plan until they accept or it's cancelled.` };
@@ -121,20 +125,20 @@ export function resendInvite(user: User, id: string): Result {
   return { ok: true, message: `Invitation sent again to ${p.email}. It's valid for 14 days.` };
 }
 
-export function addFacility(user: User, input: { name: string; type: string; address: string; city: string; areaM2: number }): Result {
+export function addFacility(user: User, input: { orgId: string; name: string; type: string; address: string; city: string; areaM2: number }): Result {
   if (!can(user, "facility.manage")) return { ok: false, error: "Only an Org Admin can add facilities." };
   if (!input.name.trim()) return { ok: false, error: "Enter the facility's name." };
-  if (sites.filter(f => !f.archived && f.id !== ORG_WIDE).length >= PLAN.facilities) return { ok: false, error: `Your plan allows ${PLAN.facilities} facilities. Request more in Plan; nothing is removed.` };
-  const f: Facility = { id: `f-${Date.now()}`, name: input.name.trim(), type: input.type, address: input.address.trim(), city: input.city.trim(), country: "Qatar",
+  if (sitesOf(sites, input.orgId).length >= PER_ORG) return { ok: false, error: `An organisation can have up to ${PER_ORG} facilities. Archive one or ask SA-NEST; nothing is removed.` };
+  const f: Facility = { id: `f-${Date.now()}`, orgId: input.orgId, name: input.name.trim(), type: input.type, address: input.address.trim(), city: input.city.trim(), country: "Qatar",
     areaM2: input.areaM2 || 0, detail: "", submitted: 0, total: 0, tonnes: 0, managers: [], engineers: [] };
   sites = [...sites.filter(s => s.id !== ORG_WIDE), f, ...sites.filter(s => s.id === ORG_WIDE)]; refresh();
-  return { ok: true, message: `${f.name} added. Assign a Manager and Engineers, then add its assets from Facilities.` };
+  return { ok: true, message: `${f.name} added. Open it to add its equipment and meters, and assign a Manager and Engineers in Settings › People.` };
 }
 
 export function setFacilityArchived(user: User, id: string, archived: boolean): Result {
   if (!can(user, "facility.manage")) return { ok: false, error: "Only an Org Admin can archive facilities." };
   const f = sites.find(x => x.id === id); if (!f) return { ok: false, error: "That facility no longer exists." };
-  if (!archived && sites.filter(x => !x.archived && x.id !== ORG_WIDE).length >= PLAN.facilities) return { ok: false, error: `Your plan allows ${PLAN.facilities} facilities. Request more to restore this one.` };
+  if (!archived && sitesOf(sites, f.orgId).length >= PER_ORG) return { ok: false, error: `This organisation already has ${PER_ORG} facilities. Archive another to restore this one.` };
   sites = sites.map(x => (x.id === id ? { ...x, archived } : x)); refresh();
   return { ok: true, message: archived ? `${f.name} archived. It stops asking for data; its records and reports stay.` : `${f.name} restored.` };
 }

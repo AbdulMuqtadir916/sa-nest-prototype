@@ -50,7 +50,7 @@ export { EstimatedBadge } from "./estimated-badge";
 export { PictureTile } from "./picture-tile";
 export { TaskColumns, type TaskItem } from "./task-columns";
 export { ScopeTag } from "./scope-tag";
-export { EmissionValue, formatAmount } from "./emission-value";
+export { EmissionValue, formatAmount, formatQuantity } from "./emission-value";
 export { ScopeSplit } from "./scope-split";
 export { StackedBarChart, type StackedBar } from "./stacked-bar-chart";
 

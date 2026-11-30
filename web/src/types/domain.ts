@@ -21,12 +21,25 @@ export interface User {
   summary: string;
 }
 
-export interface Organisation { id: string; name: string; mark: string }
+/** A client organisation the Org Admin runs (max 10 per account; each up to 10 facilities). **Needs PO** */
+export interface Organisation {
+  id: string;
+  name: string;
+  /** Two letters for the logo square. */
+  mark: string;
+  /** Industry, shown on its card (Hospitality, Healthcare…). */
+  sector?: string;
+  country?: string;
+  createdOn?: string;
+}
 
-export type Scope = 1 | 2;
+/** GHG Protocol scopes. Scope 3 (value chain) is in the prototype for four categories. **Needs PO** */
+export type Scope = 1 | 2 | 3;
 
 export interface Facility {
   id: string;
+  /** The organisation it belongs to. */
+  orgId: string;
   name: string;
   detail: string;
   /** What kind of site it is (Hotel, Hospital, Office…). */
@@ -67,7 +80,7 @@ export interface Person {
 }
 
 /** One month of emissions by scope (tCO₂e). `incomplete` = data collection still open: never shown as a drop. */
-export interface MonthlyEmissions { month: string; scope1: number; scope2: number; incomplete?: boolean }
+export interface MonthlyEmissions { month: string; scope1: number; scope2: number; scope3?: number; incomplete?: boolean }
 
 export interface OrgKpis {
   monthTotal: number;
@@ -91,6 +104,8 @@ export interface ReportSnapshot {
   name: string;
   /** Organisation or one facility. */
   scope: "organisation" | "facility";
+  /** The organisation it covers, or "all" for a consolidated report across organisations. */
+  orgId?: string;
   facilityId?: string;
   /** "Organisation" or the facility name. */
   scopeLabel: string;
@@ -104,6 +119,8 @@ export interface ReportSnapshot {
   tonnes: number;
   scope1: number;
   scope2: number;
+  /** Value chain. Reports saved before Scope 3 was added have none. */
+  scope3?: number;
   coverage: number;
   estimated: number;
 }
@@ -130,19 +147,24 @@ export interface HomeBanner { summary: string }
  */
 
 /** The three registers. */
-export type AssetType = "vehicle" | "equipment" | "meter";
+/** Registers: vehicles, equipment and meters (Scope 1 and 2, water), and suppliers and contracts (Scope 3). */
+export type AssetType = "vehicle" | "equipment" | "meter" | "supplier";
 export type VehicleKind = "car" | "van" | "truck" | "bus" | "motorbike" | "forklift";
 export type EquipmentKind = "generator" | "boiler" | "chiller" | "ac-unit" | "cooker" | "fridge";
-export type MeterKind = "electricity" | "cooling" | "heat";
-export type AssetKind = VehicleKind | EquipmentKind | MeterKind;
+export type MeterKind = "electricity" | "cooling" | "heat" | "water";
+/** Scope 3 suppliers and contracts: what they are decides the factor (waste treatment, spend category, travel). */
+export type SupplierKind = "waste-landfill" | "waste-recycling" | "waste-compost" | "waste-incineration" | "spend-food" | "spend-goods" | "spend-services" | "travel-agency";
+export type AssetKind = VehicleKind | EquipmentKind | MeterKind | SupplierKind;
 export type FuelType = "diesel" | "petrol" | "lpg" | "natural-gas" | "cng";
 export type RefrigerantType = "R-410A" | "R-134a" | "R-32" | "R-404A" | "R-22";
 
 /** What is being reported. Sets scope, category, units and factor (see src/mock/activity-types.ts). */
-export type ActivityTypeId = "stationary-fuel" | "vehicle" | "gas" | "refrigerant" | "electricity" | "cooling" | "heat";
+export type ActivityTypeId = "stationary-fuel" | "vehicle" | "gas" | "refrigerant" | "electricity" | "cooling" | "heat"
+  // Scope 3
+  | "water" | "purchases" | "waste" | "travel";
 
 /** How a quantity is measured: fuel (L, kg), distance (km) or energy bought (kWh, TRh). */
-export type ActivityBasis = "fuel" | "distance" | "refrigerant" | "energy";
+export type ActivityBasis = "fuel" | "distance" | "refrigerant" | "energy" | "volume" | "spend" | "mass";
 
 export interface ActivityUnit {
   unit: string;
@@ -164,8 +186,10 @@ export interface ActivityType {
   plain: string;
   /** What to attach as evidence. */
   evidence: string;
-  /** Picture (NVIDIA SimReady render, CC BY 4.0). */
-  image: string;
+  /** Picture (3D render; credits in public/images/sources/CREDITS.md). Scope 3 has none yet: an icon is shown instead (activity-picture.tsx). */
+  image?: string;
+  /** Scope 3 only: the GHG Protocol category number, e.g. 5 for waste. */
+  scope3Category?: number;
   /** Which register its assets come from. */
   assetType: AssetType;
   /** Units people can enter; the first preferred one is the default. Fixed per record once saved. */
@@ -243,6 +267,8 @@ export interface EmissionFactor {
   fuel?: FuelType;
   refrigerant?: RefrigerantType;
   vehicleKind?: VehicleKind;
+  /** Scope 3: the supplier or contract kind (waste treatment, spend category). */
+  supplierKind?: SupplierKind;
   value: number;
   /** Factor set and version, shown under the live calculation. */
   set: string;

@@ -15,6 +15,7 @@ import { periodFor, useSources } from "@/lib/sources";
 import type { ActivityTypeId, Asset, AssetType, Facility, User } from "@/types/domain";
 import { kindPicture } from "../add-data/asset-picture";
 import { NewAssetForm } from "../add-data/new-asset-form";
+import { activityPicture } from "../add-data/activity-picture";
 import styles from "./facilities.module.css";
 
 const GROUPS: { type: AssetType; title: string; empty: string }[] = [
@@ -27,6 +28,7 @@ export function AssetsPanel({ facility, user, period }: { facility: Facility; us
   const assets = useAssets().filter(a => a.facilityId === facility.id);
   const sources = useSources(facility.id, periodFor(period).id);
   const canManage = can(user, "asset.add", facility.id);
+  const canArchive = can(user, "asset.manage", facility.id);
   const [adding, setAdding] = useState(false);
   const [archiving, setArchiving] = useState<Asset | null>(null);
   const [notice, setNotice] = useState<string>();
@@ -74,7 +76,7 @@ export function AssetsPanel({ facility, user, period }: { facility: Facility; us
               <span className={styles.assetUses}>{a.uses.map(u => <span key={u} className={styles.useTag}>{activityTypes[u].label}</span>)}</span>
               <span className={styles.assetMeta}><small>Added by {a.addedBy}</small><small>{a.addedOn}</small></span>
               <span className={styles.assetStatus}>{status ? <StatusBadge status={status} /> : null}</span>
-              {canManage ? <Button variant="ghost" size="sm" onClick={() => setArchiving(a)} aria-label={`Archive ${a.name}`}><Archive size={14} />Archive</Button> : null}
+              {canArchive ? <Button variant="ghost" size="sm" onClick={() => setArchiving(a)} aria-label={`Archive ${a.name}`}><Archive size={14} />Archive</Button> : null}
             </li>;
           })}
         </ul> : <p className={styles.muted}>{g.empty}</p>}
@@ -157,14 +159,14 @@ function AddAssetDialog({ facility, user, period, na, onClose, onCreated }: {
   const [activityId, setActivityId] = useState<ActivityTypeId | null>(null);
   const activity = activityId ? activityTypes[activityId] : null;
   const naReason = na.find(n => n.activityTypeId === activityId)?.reason;
-  const NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter" } as const;
+  const NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter", supplier: "supplier or contract" } as const;
 
   return <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
     <DialogContent className={styles.assetDialog} title={`Add an asset to ${facility.name}`} description={`It joins the register and asks for data every month from ${period}.`}>
       <div className={styles.assetDialogBody}>
         <PictureRadio label="1. What will it report?" value={activityId} onValueChange={v => setActivityId(v as ActivityTypeId)} minColumnWidth={150}
           options={activityOrder.map(id => ({
-            value: id, label: activityTypes[id].label, src: activityTypes[id].image,
+            value: id, label: activityTypes[id].label, ...activityPicture(id),
             description: `Scope ${activityTypes[id].scope}${na.some(n => n.activityTypeId === id) ? " · not applicable here" : ""}`,
           }))} />
 

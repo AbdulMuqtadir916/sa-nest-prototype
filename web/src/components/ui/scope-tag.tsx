@@ -1,5 +1,5 @@
 /*
- * ScopeTag: labels data as Scope 1 or Scope 2 in the scope's own colour (DESIGN.md §4).
+ * ScopeTag: labels data as Scope 1, 2 or 3 in the scope's own colour (DESIGN.md §4).
  * `plain` adds the plain-language meaning, for headings and first mentions.
  */
 import styles from "./ui.module.css";

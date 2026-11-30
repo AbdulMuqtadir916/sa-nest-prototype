@@ -38,7 +38,7 @@ export function FacilityProgressList({ items }: { items: FacilityStats[] }) {
   </ul>;
 }
 
-/** Scope 1 / Scope 2 split bar, from the design system. */
+/** Scope 1 / 2 / 3 split bar, from the design system. */
 export { ScopeSplit } from "@/components/ui";
 
 export function DownloadButton({ label }: { label: string }) {

@@ -4,8 +4,17 @@
 .head h2 { color: var(--foreground); font-size: var(--sn-text-xl); font-weight: var(--sn-weight-medium); }
 .head p { margin-top: 2px; color: var(--text-secondary); font-size: var(--sn-text-sm); }
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sn-space-3) var(--sn-space-4); }
-.filter { width: 220px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sn-space-3); }
+.filter { width: 240px; }
+.viewing { display: grid; gap: var(--sn-space-4); padding: var(--sn-space-4); border: 1px solid var(--border); border-radius: var(--sn-radius-card); background: var(--surface); }
+.viewingHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sn-space-3); }
+.levelIcon { display: grid; flex: none; width: 36px; height: 36px; place-items: center; border-radius: var(--sn-radius-control); background: var(--sn-purple-50); color: var(--sn-purple-700); }
+.viewingTitle { display: grid; gap: 1px; margin-right: auto; }
+.viewingTitle small { color: var(--text-muted); font-size: var(--sn-text-xs); font-weight: var(--sn-weight-medium); letter-spacing: .04em; text-transform: uppercase; }
+.viewingTitle b { color: var(--foreground); font-size: var(--sn-text-lg); font-weight: var(--sn-weight-medium); }
+.filterScope { display: grid; gap: 6px; }
+.filterLabel { color: var(--foreground); font-size: var(--sn-text-sm); font-weight: var(--sn-weight-medium); }
+.orgMark { display: grid; flex: none; width: 28px; height: 28px; place-items: center; border-radius: var(--sn-radius-control); background: var(--sn-purple-50); color: var(--sn-purple-700); font-size: var(--sn-text-xs); font-weight: var(--sn-weight-semibold); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: var(--sn-space-3); }
 .tile { display: grid; align-content: start; gap: 6px; padding: var(--sn-space-4); border: 1px solid var(--border); border-radius: var(--sn-radius-card); background: var(--surface); }
 .tile > span { color: var(--text-secondary); font-size: var(--sn-text-sm); }
 .tile > b { color: var(--foreground); font-size: var(--sn-text-xl); font-weight: var(--sn-weight-medium); }
@@ -23,6 +32,7 @@
 .bar { display: flex; height: 8px; overflow: hidden; border-radius: var(--sn-radius-bar); background: var(--surface-muted); }
 .bar i { display: block; height: 100%; background: var(--sn-scope-1); }
 .bar i[data-scope="2"] { background: var(--sn-scope-2); }
+.bar i[data-scope="3"] { background: var(--sn-scope-3); }
 .barValue { display: grid; justify-items: end; color: var(--foreground); font-size: var(--sn-text-sm); }
 .barValue small { color: var(--text-muted); font-size: var(--sn-text-xs); }
 .cellAsset { display: flex; align-items: center; gap: var(--sn-space-2); }

@@ -171,6 +171,13 @@
 .card[data-state="empty"] .cardTop b { color: var(--text-secondary); }
 .addLink { display: inline-flex; justify-self: start; align-items: center; gap: 6px; padding: 4px 6px; margin-left: -6px; border: 0; border-radius: var(--sn-radius-tag); background: none; color: var(--accent); font: inherit; font-size: var(--sn-text-sm); font-weight: var(--sn-weight-medium); cursor: pointer; }
 .addLink:hover { background: var(--accent-subtle); }
+.stepLead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sn-space-2); margin: calc(var(--sn-space-2) * -1) 0 var(--sn-space-3); color: var(--text-secondary); font-size: var(--sn-text-sm); }
+.addNewCard { display: flex; width: 100%; align-items: center; gap: var(--sn-space-3); margin-top: var(--sn-space-2); padding: var(--sn-space-3); border: 1px dashed var(--border-strong); border-radius: var(--sn-radius-card); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-standard), background var(--duration-fast) var(--ease-standard); }
+.addNewCard:hover { border-color: var(--accent); background: var(--accent-subtle); }
+.addNewCard b { color: var(--accent); font-weight: var(--sn-weight-medium); }
+.addNewIcon { display: grid; flex: none; width: 64px; height: 64px; place-items: center; border-radius: var(--sn-radius-control); background: var(--accent-subtle); color: var(--accent); }
+.card[data-state="new"] { border-style: dashed; }
+.card[data-state="new"]:hover { border-color: var(--accent); }
 
 /* ── Scope view v2: month head, activity summary, filter, row actions ── */
 .monthHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sn-space-3); }

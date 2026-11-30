@@ -14,7 +14,8 @@ import {
   PLAN, addFacility, assignPerson, getFacilities, invitePerson, requestUpgrade, resendInvite, setFacilityArchived, setPersonStatus, usageOf, useFacilities, usePeople, useRequests,
 } from "@/lib/people";
 import { ORG_WIDE, ROLE_LABEL, can } from "@/lib/roles";
-import type { Facility, Person, User } from "@/types/domain";
+import { ALL_ORGS, LIMITS, useOrgScope, useOrganisations } from "@/lib/organisations";
+import type { Facility, Organisation, Person, User } from "@/types/domain";
 import styles from "./settings.module.css";
 
 type PersonRow = Person & Record<string, unknown>;
@@ -22,8 +23,12 @@ const STATUS = { active: "active", invited: "invited", expired: "expired", deact
 const ROLES: Person["role"][] = ["org-admin", "cxo", "manager", "engineer"];
 
 export function SettingsPage({ user }: { user: User }) {
-  const people = usePeople();
-  const facilities = useFacilities();
+  // Settings are per organisation: the one chosen in the top bar (the first one while "All organisations" is shown).
+  const scope = useOrgScope();
+  const orgs = useOrganisations();
+  const org = orgs.find(o => o.id === scope) ?? orgs[0];
+  const people = usePeople().filter(p => p.orgId === org.id || p.id === user.id);
+  const facilities = useFacilities().filter(f => f.orgId === org.id);
   const [tab, setTab] = useState("people");
   const [notice, setNotice] = useState<{ text: string; error?: boolean }>();
   const say = (r: { ok: true; message: string } | { ok: false; error: string }) => setNotice(r.ok ? { text: r.message } : { text: r.error, error: true });
@@ -33,7 +38,7 @@ export function SettingsPage({ user }: { user: User }) {
   return <div className={styles.page}>
     <header className={styles.head}>
       <h2>Settings</h2>
-      <p>Qatar Hotel Group · {PLAN.name} plan</p>
+      <p>{org.name} · {PLAN.name} plan{scope === ALL_ORGS ? " · choose another organisation in the top bar to manage it" : ""}</p>
     </header>
     {notice ? <p className={styles.notice} data-error={notice.error || undefined} role="status">{notice.text}</p> : null}
     <Tabs value={tab} onValueChange={v => { setTab(v); setNotice(undefined); }}>
@@ -42,9 +47,9 @@ export function SettingsPage({ user }: { user: User }) {
         <TabsTrigger value="facilities">Facilities</TabsTrigger>
         <TabsTrigger value="plan">Plan</TabsTrigger>
       </TabsList>
-      <TabsContent value="people"><PeopleTab user={user} people={people} facilities={facilities} say={say} /></TabsContent>
-      <TabsContent value="facilities"><FacilitiesSettings user={user} facilities={facilities} people={people} say={say} /></TabsContent>
-      <TabsContent value="plan"><PlanTab user={user} people={people} facilities={facilities} say={say} /></TabsContent>
+      <TabsContent value="people"><PeopleTab user={user} orgId={org.id} people={people} facilities={facilities} say={say} /></TabsContent>
+      <TabsContent value="facilities"><FacilitiesSettings user={user} org={org} facilities={facilities} people={people} say={say} /></TabsContent>
+      <TabsContent value="plan"><PlanTab user={user} org={org} people={people} facilities={facilities} say={say} /></TabsContent>
     </Tabs>
   </div>;
 }
@@ -53,7 +58,7 @@ type Say = (r: { ok: true; message: string } | { ok: false; error: string }) => 
 const siteName = (id: string) => getFacilities().find(f => f.id === id)?.name ?? id;
 const sites = (fs: Facility[]) => fs.filter(f => !f.archived && f.id !== ORG_WIDE);
 
-function PeopleTab({ user, people, facilities, say }: { user: User; people: Person[]; facilities: Facility[]; say: Say }) {
+function PeopleTab({ user, orgId, people, facilities, say }: { user: User; orgId: string; people: Person[]; facilities: Facility[]; say: Say }) {
   const [inviting, setInviting] = useState(false);
   const [assigning, setAssigning] = useState<Person | null>(null);
   const [deactivating, setDeactivating] = useState<Person | null>(null);
@@ -82,7 +87,7 @@ function PeopleTab({ user, people, facilities, say }: { user: User; people: Pers
       <Button variant="primary" onClick={() => setInviting(true)}><Plus size={15} />Invite someone</Button>
     </div>
     <DataTable<PersonRow> rows={rows} columns={columns} rowKey="id" caption="People" itemName={{ one: "person", other: "people" }} />
-    {inviting ? <InviteDialog user={user} people={people} facilities={facilities} say={say} onClose={() => setInviting(false)} /> : null}
+    {inviting ? <InviteDialog user={user} orgId={orgId} people={people} facilities={facilities} say={say} onClose={() => setInviting(false)} /> : null}
     {assigning ? <AssignDialog user={user} person={assigning} people={people} facilities={facilities} say={say} onClose={() => setAssigning(null)} /> : null}
     {deactivating ? <DeactivateDialog user={user} person={deactivating} people={people} say={say} onClose={() => setDeactivating(null)} /> : null}
   </div>;
@@ -96,7 +101,7 @@ function FacilityChecks({ facilities, value, onChange }: { facilities: Facility[
   </fieldset>;
 }
 
-function InviteDialog({ user, people, facilities, say, onClose }: { user: User; people: Person[]; facilities: Facility[]; say: Say; onClose: () => void }) {
+function InviteDialog({ user, orgId, people, facilities, say, onClose }: { user: User; orgId: string; people: Person[]; facilities: Facility[]; say: Say; onClose: () => void }) {
   const [name, setName] = useState(""); const [email, setEmail] = useState("");
   const [role, setRole] = useState<Person["role"]>("engineer");
   const [facilityIds, setFacilityIds] = useState<string[]>([]);
@@ -104,7 +109,7 @@ function InviteDialog({ user, people, facilities, say, onClose }: { user: User; 
   const [reportsTo, setReportsTo] = useState<string | undefined>(managers[0]?.id);
   const [error, setError] = useState<string>();
   function send() {
-    const r = invitePerson(user, { name, email, role, facilityIds, reportsTo });
+    const r = invitePerson(user, { orgId, name, email, role, facilityIds, reportsTo });
     if (!r.ok) { setError(r.error); return; }
     say(r); onClose();
   }
@@ -169,44 +174,45 @@ function DeactivateDialog({ user, person, people, say, onClose }: { user: User; 
   </Dialog>;
 }
 
-function FacilitiesSettings({ user, facilities, people, say }: { user: User; facilities: Facility[]; people: Person[]; say: Say }) {
+function FacilitiesSettings({ user, org, facilities, people, say }: { user: User; org: Organisation; facilities: Facility[]; people: Person[]; say: Say }) {
   const [adding, setAdding] = useState(false);
   const used = sites(facilities).length;
   return <div className={styles.section}>
-    <div className={styles.limitRow}><LimitMeter label="Facilities on your plan" used={used} limit={PLAN.facilities} onRequestMore={() => say({ ok: false, error: "Open Plan to request more facilities." })} /></div>
+    <div className={styles.limitRow}><LimitMeter label={`Facilities in ${org.name}`} used={used} limit={LIMITS.facilitiesPerOrganisation} onRequestMore={() => say({ ok: false, error: `An organisation can have up to ${LIMITS.facilitiesPerOrganisation} facilities. Archive one, or ask SA-NEST.` })} /></div>
     <div className={styles.sectionHead}>
-      <p className={styles.muted}>Organisation-wide (the fleet) isn&rsquo;t a facility and doesn&rsquo;t count toward the plan.</p>
-      <Button variant="primary" onClick={() => setAdding(true)} disabled={used >= PLAN.facilities}><Plus size={15} />Add facility</Button>
+      <p className={styles.muted}>Organisation-wide (the fleet) isn&rsquo;t a facility and doesn&rsquo;t count toward the limit.</p>
+      <Button variant="primary" onClick={() => setAdding(true)} disabled={used >= LIMITS.facilitiesPerOrganisation}><Plus size={15} />Add facility</Button>
     </div>
     <ul className={styles.siteList}>
       {facilities.filter(f => f.id !== ORG_WIDE).map(f => <li key={f.id} data-archived={f.archived || undefined}>
         <span className={styles.cellMain}><b>{f.name}</b><small>{f.type} · {[f.address, f.city].filter(Boolean).join(", ")}{f.areaM2 ? ` · ${f.areaM2.toLocaleString("en-US")} m²` : ""}</small></span>
         <span className={styles.cellMain}><small>Managers</small>{f.managers.join(", ") || <span className={styles.warnText}>None</span>}</span>
-        <span className={styles.cellMain}><small>Engineers</small>{f.engineers.join(", ") || <span className={styles.warnText}>None: the Org Admin enters its data</span>}</span>
+        <span className={styles.cellMain}><small>Engineers</small>{f.engineers.join(", ") || <span className={styles.warnText}>None: assign one so data can be added</span>}</span>
         {f.archived ? <StatusBadge status="deactivated" label="Archived" /> : <StatusBadge status="active" />}
         <Button variant="ghost" size="sm" onClick={() => say(setFacilityArchived(user, f.id, !f.archived))}>{f.archived ? <><ArchiveRestore size={14} />Restore</> : <><Archive size={14} />Archive</>}</Button>
       </li>)}
     </ul>
-    {adding ? <AddFacilityDialog user={user} say={say} onClose={() => setAdding(false)} /> : null}
+    {adding ? <AddFacilityDialog user={user} org={org} say={say} onClose={() => setAdding(false)} /> : null}
     <p className={styles.muted}>{people.filter(p => p.status !== "deactivated").length} people are assigned across these facilities; change who works where in People.</p>
   </div>;
 }
 
-function AddFacilityDialog({ user, say, onClose }: { user: User; say: Say; onClose: () => void }) {
+/** Add a facility to one organisation (Settings › Facilities and the Organisations tab). */
+export function AddFacilityDialog({ user, org, say, onClose }: { user: User; org: Organisation; say: Say; onClose: () => void }) {
   const [name, setName] = useState(""); const [type, setType] = useState("Hotel");
   const [address, setAddress] = useState(""); const [city, setCity] = useState("Doha"); const [area, setArea] = useState("");
   const [error, setError] = useState<string>();
   function save() {
-    const r = addFacility(user, { name, type, address, city, areaM2: Number(area.replace(/,/g, "")) || 0 });
+    const r = addFacility(user, { orgId: org.id, name, type, address, city, areaM2: Number(area.replace(/,/g, "")) || 0 });
     if (!r.ok) { setError(r.error); return; }
     say(r); onClose();
   }
   return <Dialog open onOpenChange={o => { if (!o) onClose(); }}>
-    <DialogContent className={styles.dialog} title="Add a facility" description="A site where activity data is recorded. Floor area makes electricity estimates and intensity possible.">
+    <DialogContent className={styles.dialog} title={`Add a facility to ${org.name}`} description="A site where activity data is recorded. Floor area makes electricity estimates and intensity possible.">
       <div className={styles.dialogBody}>
         <div className={styles.twoCol}>
           <Input label="Name" placeholder="The Pearl Hotel" value={name} onChange={e => { setName(e.target.value); setError(undefined); }} autoFocus />
-          <Select label="Type" value={type} onValueChange={setType} options={["Hotel", "Hospital", "Office", "Mall", "Warehouse"].map(t => ({ value: t, label: t }))} />
+          <Select label="Type" value={type} onValueChange={setType} options={["Hotel", "Hospital", "Clinic", "Office", "Mall", "Warehouse", "Factory", "School"].map(t => ({ value: t, label: t }))} />
           <Input label="Address" placeholder="Porto Arabia, The Pearl" value={address} onChange={e => setAddress(e.target.value)} />
           <Input label="City" value={city} onChange={e => setCity(e.target.value)} />
           <Input label="Floor area (m²)" inputMode="numeric" placeholder="16,000" value={area} onChange={e => setArea(e.target.value)} />
@@ -218,9 +224,9 @@ function AddFacilityDialog({ user, say, onClose }: { user: User; say: Say; onClo
   </Dialog>;
 }
 
-function PlanTab({ user, people, facilities, say }: { user: User; people: Person[]; facilities: Facility[]; say: Say }) {
-  const usage = usageOf(people, facilities);
-  const requests = useRequests().filter(r => r.org === "Qatar Hotel Group");
+function PlanTab({ user, org, people, facilities, say }: { user: User; org: Organisation; people: Person[]; facilities: Facility[]; say: Say }) {
+  const usage = usageOf(people, facilities, org.id);
+  const requests = useRequests().filter(r => r.org === org.name);
   const [asking, setAsking] = useState<string | null>(null);
   const [why, setWhy] = useState("");
   const [error, setError] = useState<string>();

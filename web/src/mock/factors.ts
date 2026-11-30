@@ -2,7 +2,7 @@
  * MOCK: emission factors (kgCO₂e per unit) and the electricity averages used for estimates.
  * INVENTED DEMO VALUES, not a real factor set. Who maintains the real library is an open question (PRODUCT.md §9).
  */
-import type { ActivityTypeId, EmissionFactor, EnergyIntensity, FuelType, RefrigerantType, VehicleKind } from "@/types/domain";
+import type { ActivityTypeId, EmissionFactor, EnergyIntensity, FuelType, RefrigerantType, SupplierKind, VehicleKind } from "@/types/domain";
 
 export const FACTOR_SET = "SA Nest demo factors 2026 v1";
 
@@ -35,17 +35,31 @@ export const emissionFactors: EmissionFactor[] = [
   { id: "ef-elec-qa", activityTypeId: "electricity", unit: "kWh", value: 0.45, set: FACTOR_SET },
   { id: "ef-cool-qa", activityTypeId: "cooling", unit: "TRh", value: 0.65, set: FACTOR_SET },
   { id: "ef-heat-qa", activityTypeId: "heat", unit: "kWh", value: 0.2, set: FACTOR_SET },
+  // Scope 3 · Cat 1: water supply and treatment
+  { id: "ef-water", activityTypeId: "water", unit: "m³", value: 0.34, set: FACTOR_SET },
+  // Scope 3 · Cat 1: spend-based, by what was bought (kgCO₂e per QAR)
+  { id: "ef-spend-food", activityTypeId: "purchases", unit: "QAR", supplierKind: "spend-food", value: 0.16, set: FACTOR_SET },
+  { id: "ef-spend-goods", activityTypeId: "purchases", unit: "QAR", supplierKind: "spend-goods", value: 0.11, set: FACTOR_SET },
+  { id: "ef-spend-services", activityTypeId: "purchases", unit: "QAR", supplierKind: "spend-services", value: 0.05, set: FACTOR_SET },
+  // Scope 3 · Cat 5: waste, by treatment (kgCO₂e per tonne)
+  { id: "ef-waste-landfill", activityTypeId: "waste", unit: "t", supplierKind: "waste-landfill", value: 520, set: FACTOR_SET },
+  { id: "ef-waste-recycling", activityTypeId: "waste", unit: "t", supplierKind: "waste-recycling", value: 21, set: FACTOR_SET },
+  { id: "ef-waste-compost", activityTypeId: "waste", unit: "t", supplierKind: "waste-compost", value: 9, set: FACTOR_SET },
+  { id: "ef-waste-incineration", activityTypeId: "waste", unit: "t", supplierKind: "waste-incineration", value: 210, set: FACTOR_SET },
+  // Scope 3 · Cat 6: business travel
+  { id: "ef-travel-flight", activityTypeId: "travel", unit: "pkm", value: 0.15, set: FACTOR_SET },
 ];
 
 /**
  * The factor for an activity in a unit: the most specific match on fuel, refrigerant and vehicle kind wins.
  * A backend would do this lookup; it lives here so the mock stays self-contained.
  */
-export function findFactor(activityTypeId: ActivityTypeId, unit: string, match: { fuel?: FuelType; refrigerant?: RefrigerantType; vehicleKind?: VehicleKind } = {}): EmissionFactor | undefined {
+export function findFactor(activityTypeId: ActivityTypeId, unit: string, match: { fuel?: FuelType; refrigerant?: RefrigerantType; vehicleKind?: VehicleKind; supplierKind?: SupplierKind } = {}): EmissionFactor | undefined {
   const candidates = emissionFactors.filter(f =>
     f.activityTypeId === activityTypeId && f.unit === unit &&
-    (!f.fuel || f.fuel === match.fuel) && (!f.refrigerant || f.refrigerant === match.refrigerant) && (!f.vehicleKind || f.vehicleKind === match.vehicleKind));
-  const specificity = (f: EmissionFactor) => Number(Boolean(f.fuel)) + Number(Boolean(f.refrigerant)) + Number(Boolean(f.vehicleKind));
+    (!f.fuel || f.fuel === match.fuel) && (!f.refrigerant || f.refrigerant === match.refrigerant) && (!f.vehicleKind || f.vehicleKind === match.vehicleKind) &&
+    (!f.supplierKind || f.supplierKind === match.supplierKind));
+  const specificity = (f: EmissionFactor) => Number(Boolean(f.fuel)) + Number(Boolean(f.refrigerant)) + Number(Boolean(f.vehicleKind)) + Number(Boolean(f.supplierKind));
   return candidates.sort((a, b) => specificity(b) - specificity(a))[0];
 }
 

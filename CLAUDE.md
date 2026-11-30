@@ -39,9 +39,9 @@ SA Nest components in `web/src/components/sa-nest/` (role screens in `homes/`), 
 - **Role rules** (tabs, navigation per role) and **permissions** (`can(user, action, facilityId)`) are in `web/src/lib/roles.ts`;
   screens never check role names for permissions. The mock session is `web/src/lib/session.tsx`.
 - **Stores (in memory, `web/src/lib/`):** assets, records (versions), months (`periods.ts`: close / reopen), reports,
-  people and facilities (`people.ts`: invite, assign, plan limits, upgrade requests), customers (`customers.ts`, console).
+  people and facilities (`people.ts`: invite, assign, plan limits, upgrade requests), organisations (`organisations.ts`: the Org Admin's organisations, add one, and which one is shown, `useOrgScope` / `useScopedFacilities`), customers (`customers.ts`, console).
   Every emissions number comes from `analytics.ts` (`useEmissions`), so Home, Facilities, Emissions and Reports agree.
-- **Scope 1 and 2 data:** assets (`lib/assets.ts`) + records with versions (`lib/records.ts`) → sources and tasks
+- **Scope 1, 2 and 3 data** (Scope 3: water, purchases, waste, business travel; suppliers and contracts register): assets (`lib/assets.ts`) + records with versions (`lib/records.ts`) → sources and tasks
   (`lib/sources.ts`). Plan and status: `specs/persefoni-scope-1-2-benchmark.md` (all phases done).
 - **Design system:** tokens in `web/src/design-system/tokens.css`, components from `@/components/ui` only (never import
   `components/arc/...` in screens), live reference at `/design-system`. Rules in DESIGN.md §14.
@@ -60,6 +60,7 @@ SA Nest components in `web/src/components/sa-nest/` (role screens in `homes/`), 
 ## Rules to keep in any design or code
 
 - Five roles, one per person: Platform Admin, Org Admin, CXO, Manager, Engineer. Only the Org Admin creates users and facilities.
+- Only Engineers add or edit data (at their own facilities). Everyone else views it. **Needs PO** (30 Nov 2026)
 - Each Engineer reports to exactly one Manager. Each organisation keeps at least one active Org Admin.
 - The Platform Admin never sees organisation data. No role sees activity of roles above it.
 - No review step in V1: data counts when saved; every version is kept with a reason.

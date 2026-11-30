@@ -207,6 +207,7 @@
   /* Short names used by app CSS */
   --scope-1: var(--sn-scope-1);
   --scope-2: var(--sn-scope-2);
+  --scope-3: var(--sn-scope-3);
   --glass-blur: var(--sn-glass-blur);
   --nav-h: var(--sn-nav-h);
   --content-max: var(--sn-content-max);

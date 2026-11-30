@@ -1,6 +1,6 @@
 "use client";
 
-/* Components, part 3: the building blocks of the Scope 1 and 2 flow (assets inside the flow). Live mock data. */
+/* Components, part 3: the building blocks of the Scope 1, 2 and 3 flow (assets inside the flow). Live mock data. */
 import { useState } from "react";
 import { AssetPicker, EstimatedBadge, PictureRadio, PictureTile, StatusBadge, TaskColumns, formatAmount, type AssetOption, type TaskItem } from "@/components/ui";
 import { kindPicture } from "@/components/sa-nest/add-data/asset-picture";
@@ -28,8 +28,8 @@ export function ComponentsScope() {
   const doha = tasksOf(useSources("f1", currentPeriodId), 1);
   const wakrah = tasksOf(useSources("f3", currentPeriodId), 2);
 
-  return <DocSection id="scope-blocks" title="Scope 1 and 2 building blocks" lead="Assets are picked or added inside the Scope 1 and 2 flow, never in a separate setup step. Pictures make them recognisable; codes make them exact.">
-    <Demo name="PictureTile" source="sa-nest" importName="PictureTile" notes={{ do: ["NVIDIA render when there is one, a Lucide icon on the same tile when not", "Always next to a name: the tile is decorative"] }}>
+  return <DocSection id="scope-blocks" title="Scope building blocks" lead="Assets are picked or added inside the Add data flow, never in a separate setup step. Pictures make them recognisable; codes make them exact.">
+    <Demo name="PictureTile" source="sa-nest" importName="PictureTile" notes={{ do: ["A 3D render when there is one, a Lucide icon on the same tile when not", "Always next to a name: the tile is decorative"] }}>
       <Row>
         <PictureTile src={activityTypes.electricity.image} size={56} />
         <PictureTile src={activityTypes["stationary-fuel"].image} size={56} />

@@ -6,7 +6,7 @@
  */
 import { FileText } from "lucide-react";
 import { KpiCard, Panel, Progress, StackedBarChart } from "@/components/ui";
-import { activeFacilities, useFacilities } from "@/lib/people";
+import { useScopedFacilities } from "@/lib/organisations";
 import { useEmissions } from "@/lib/analytics";
 import { useReports } from "@/lib/reports";
 import type { ActionTarget } from "@/types/domain";
@@ -14,9 +14,10 @@ import { DownloadButton, FacilityProgressList, OpenButton, ScopeSplit } from "./
 import styles from "./homes.module.css";
 
 export function CxoHome({ period, onNavigate }: { period: string; onNavigate?: (target: ActionTarget) => void }) {
-  const e = useEmissions(activeFacilities(useFacilities()).map(f => f.id), period);
+  const e = useEmissions(useScopedFacilities().map(f => f.id), period);
   const reports = useReports().slice(0, 3);
   const share1 = e.tonnes ? Math.round((e.scope1 / e.tonnes) * 100) : 0;
+  const share3 = e.tonnes ? Math.round((e.scope3 / e.tonnes) * 100) : 0;
   const ranked = [...e.byFacility].filter(f => f.tonnes > 0).sort((a, b) => b.tonnes - a.tonnes);
   const top = ranked[0]?.tonnes || 1;
 
@@ -27,8 +28,8 @@ export function CxoHome({ period, onNavigate }: { period: string; onNavigate?: (
       <KpiCard label="Data confidence" value={e.coverage} suffix="%" change={e.coverage >= 90 ? "High" : "Still collecting"} context={`Sources in this month${e.estimated ? ` · ${e.estimated} estimated` : ""}`}>
         <Progress value={e.coverage} aria-label="Data confidence" data-remainder="hatch" className={styles.coverage} />
       </KpiCard>
-      <KpiCard label="Scope 1 share" value={share1} suffix="%" context={`Scope 2 (location-based) is the other ${100 - share1}%`}>
-        <ScopeSplit scope1={share1} scope2={100 - share1} />
+      <KpiCard label="Scope 3 share" value={share3} suffix="%" context={`Value chain · Scope 1 ${share1}% · Scope 2 ${100 - share1 - share3}% (location-based)`}>
+        <ScopeSplit scope1={e.scope1} scope2={e.scope2} scope3={e.scope3} />
       </KpiCard>
     </section>
 

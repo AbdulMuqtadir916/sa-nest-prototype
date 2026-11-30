@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Add Scope 1 or Scope 2 data (specs/add-data-flow.md v2), in a full-view modal. Assets live inside the flow.
+ * Add Scope 1, 2 or 3 data (specs/add-data-flow.md v2), in a full-view modal. Assets live inside the flow.
  *   Left:  the facility (name, type, location, people, progress) and the steps. Always visible.
  *   Right: the current step.
  *     1 Facility   skipped when it's already known
@@ -16,9 +16,9 @@ import { useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, CircleCheck, MapPin, Plus } from "lucide-react";
 import {
   Alert, AssetPicker, Badge, Button, Checkbox, CompletenessMeter, EmissionValue, EmptyState, EstimatedBadge, FileDropzone, FullViewModal, Input,
-  RadioCards, ScopeTag, SegmentedControl, StatusBadge, Stepper, Textarea, formatAmount, type AssetOption,
+  RadioCards, ScopeTag, SegmentedControl, StatusBadge, Stepper, Textarea, formatAmount, formatQuantity, type AssetOption,
 } from "@/components/ui";
-import { IMAGE_CREDIT, activityOrder, activityTypes, energyIntensity, estimateElectricity } from "@/mock";
+import { activityOrder, activityTypes, energyIntensity, estimateElectricity } from "@/mock";
 import { saveRecord } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { factorFor, periodFor, progressOf, useSources, useSourcesByFacility, type Source } from "@/lib/sources";
@@ -30,8 +30,9 @@ import { SourceImage } from "./source-card";
 import styles from "./add-data.module.css";
 
 type Step = "facility" | "what" | "which" | "amount" | "done";
-export const SCOPE_TITLE = { 1: "Fuel and refrigerants you use directly", 2: "Energy you buy" } as const;
-const ASSET_NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter" } as const;
+export { SCOPE_TITLE } from "./activity-picture";
+import { SCOPE_TITLE, activityPicture } from "./activity-picture";
+const ASSET_NOUN = { vehicle: "vehicle", equipment: "equipment", meter: "meter", supplier: "supplier or contract" } as const;
 
 export interface AddDataStart { facilityId?: string; sourceId?: string }
 
@@ -44,7 +45,7 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
   facilities: Facility[];
   month: string;
   start: AddDataStart;
-  /** Limit the flow to one scope (opened from the Scope 1 or Scope 2 view). */
+  /** Limit the flow to one scope (opened from that scope's view). */
   scope?: Scope;
   user: User;
 }) {
@@ -55,6 +56,8 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
   const [sourceId, setSourceId] = useState<string | undefined>(start.sourceId);
   const [step, setStep] = useState<Step>(start.sourceId ? "amount" : firstFacility ? "what" : "facility");
   const [addingAsset, setAddingAsset] = useState(false);
+  /** "Add new equipment or meter": the next activity picked starts a new asset instead of choosing an existing one. */
+  const [newMode, setNewMode] = useState(false);
   const [saved, setSaved] = useState<Saved | null>(null);
 
   const facility = facilities.find(f => f.id === facilityId);
@@ -66,8 +69,8 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
   const nextMissing = progress.missing.find(s => s.id !== sourceId && (!scope || s.scope === scope));
   const canAddAsset = facility ? can(user, "asset.add", facility.id) : false;
 
-  // What can be reported here: activity types with assets or a not-applicable reason, plus (for Org Admins) the rest,
-  // which they can start by adding an asset. Missing first, then done, then empty, then not applicable.
+  // What can be reported here: activity types with assets or a not-applicable reason, plus (for people who can add assets:
+  // Org Admins, and Engineers at their own facilities) the rest, which they start by adding an asset. Missing first, then done, then empty, then not applicable.
   const activities = activityOrder
     .filter(id => !scope || activityTypes[id].scope === scope)
     .map(id => {
@@ -83,7 +86,7 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
   const steps = [
     { id: "facility", label: "Facility", description: facility?.name ?? "Choose where" },
     { id: "what", label: "What you're reporting", description: activity?.label ?? (scope ? `Scope ${scope}` : "Scope 1 or 2") },
-    { id: "which", label: "Which one", description: source ? [source.name, source.code].filter(Boolean).join(" · ") : activity ? `A ${ASSET_NOUN[activity.assetType]}` : undefined },
+    { id: "which", label: "Which one", description: source ? [source.name, source.code].filter(Boolean).join(" · ") : activity ? `${addingAsset ? "New" : "Choose the"} ${ASSET_NOUN[activity.assetType]}` : undefined },
     { id: "amount", label: "How much", description: month },
   ];
   const STEP_AT: Step[] = ["facility", "what", "which", "amount"];
@@ -92,6 +95,7 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
   function pickActivity(type: ActivityType) {
     const list = allSources.filter(s => s.activityTypeId === type.id && !s.notApplicable);
     setActivityId(type.id); setSaved(null);
+    if (newMode) { setSourceId(undefined); setAddingAsset(true); setNewMode(false); setStep("which"); return; }
     if (list.length === 1 && !canAddAsset) { pickSource(list[0]); return; }
     setSourceId((list.find(s => !s.current) ?? list[0])?.id);
     setAddingAsset(list.length === 0 && canAddAsset);
@@ -125,18 +129,21 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
       </section> : null}
 
       {step === "what" && facility ? <section className={styles.stepBody} aria-label="Choose what you are reporting">
-        <h3 className={styles.stepTitle}>What are you reporting for {month}?</h3>
-        {activities.length === 0 ? <EmptyState title="Nothing set up yet" description="Ask your Org Admin to add what this facility uses, such as a generator or an electricity meter." /> : ([1, 2] as const).filter(sc => !scope || sc === scope).map(sc => {
+        <h3 className={styles.stepTitle}>{newMode ? "What is the new one used for?" : `What are you reporting for ${month}?`}</h3>
+        {newMode ? <p className={styles.stepLead}>Pick its type. You&rsquo;ll give it a name and ID next, then add this month&rsquo;s data.
+          <button type="button" className={styles.addLink} onClick={() => setNewMode(false)}>Cancel</button></p> : null}
+        {activities.length === 0 ? <EmptyState title="Nothing set up yet" description="Ask your Org Admin to add what this facility uses, such as a generator or an electricity meter." /> : ([1, 2, 3] as const).filter(sc => !scope || sc === scope).map(sc => {
           const list = activities.filter(a => a.type.scope === sc);
           if (!list.length) return null;
           return <div key={sc} className={styles.scopeGroup}>
             {!scope ? <div className={styles.scopeHead}><ScopeTag scope={sc} /><span>{SCOPE_TITLE[sc]}</span></div> : null}
             <div className={styles.pickGrid}>{list.map(a => {
               const state = a.na ? "not-applicable" : a.sources.length === 0 ? "empty" : a.missing ? "missing" : "submitted";
-              const detail = a.na ?? (a.sources.length === 0
+              const detail = a.na ?? (newMode ? (a.sources.length ? `Already here: ${a.sources.map(s => s.name).slice(0, 3).join(", ")}${a.sources.length > 3 ? "…" : ""}` : "None here yet")
+                : a.sources.length === 0
                 ? `Nothing set up yet · add the first ${ASSET_NOUN[a.type.assetType]}`
                 : `${a.sources.length - a.missing} of ${a.sources.length} added · ${a.sources.map(s => s.name).slice(0, 2).join(", ")}${a.sources.length > 2 ? "…" : ""}`);
-              return <button key={a.type.id} type="button" className={styles.card} data-state={state} disabled={Boolean(a.na)} onClick={() => pickActivity(a.type)}
+              return <button key={a.type.id} type="button" className={styles.card} data-state={newMode && !a.na ? "new" : state} disabled={Boolean(a.na)} onClick={() => pickActivity(a.type)}
                 aria-label={`${a.type.label}. ${a.na ? `Not applicable: ${a.na}` : detail}`}>
                 <SourceImage kind={a.type.id} size={64} muted={Boolean(a.na)} />
                 <span className={styles.cardBody}>
@@ -145,14 +152,20 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
                   <span className={styles.cardDetail}>{detail}</span>
                 </span>
                 <span className={styles.cardEnd}>
-                  {state === "not-applicable" ? <StatusBadge status="not-applicable" /> : state === "submitted" ? <StatusBadge status="submitted" label="All in" /> : state === "missing" ? <StatusBadge status="missing" label={`${a.missing} to add`} /> : null}
-                  {!a.na ? <span className={styles.cardAction}>{state === "empty" ? "Set up" : "Choose"}</span> : null}
+                  {newMode ? null : state === "not-applicable" ? <StatusBadge status="not-applicable" /> : state === "submitted" ? <StatusBadge status="submitted" label="All in" /> : state === "missing" ? <StatusBadge status="missing" label={`${a.missing} to add`} /> : null}
+                  {!a.na ? <span className={styles.cardAction}>{newMode ? "Add new" : state === "empty" ? "Set up" : "Choose"}</span> : null}
                 </span>
               </button>;
             })}</div>
           </div>;
         })}
-        <p className={styles.credit}>{IMAGE_CREDIT}</p>
+        {canAddAsset && activities.length && !newMode ? <button type="button" className={styles.addNewCard} onClick={() => setNewMode(true)}>
+          <span className={styles.addNewIcon} aria-hidden="true"><Plus size={22} /></span>
+          <span className={styles.cardBody}>
+            <b>Add new {scope === 3 ? "meter, supplier or contract" : scope === 2 ? "meter" : scope === 1 ? "equipment or vehicle" : "equipment, vehicle, meter or supplier"}</b>
+            <span className={styles.cardDetail}>{scope === 3 ? "Something that isn\u2019t listed, like a new waste contractor or a supplier you now buy from" : <>Something on site that isn&rsquo;t listed, like a second generator{scope === 1 ? "" : " or a new meter"}</>}</span>
+          </span>
+        </button> : null}
       </section> : null}
 
       {step === "which" && facility && activity ? <section className={styles.stepBody} aria-label={`Which ${ASSET_NOUN[activity.assetType]}`}>
@@ -204,7 +217,7 @@ export function AddDataFlow({ open, onOpenChange, facilities, month, start, scop
       {step === "done" && facility && saved ? <section className={styles.done} aria-live="polite">
         <span className={styles.doneIcon}><CircleCheck size={32} aria-hidden="true" /></span>
         <h3>Saved</h3>
-        <p>{saved.name} · {saved.value === 0 ? "nothing used" : `${formatAmount(saved.value, 0)} ${saved.unit}`} · {facility.name}, {month}</p>
+        <p>{saved.name} · {saved.value === 0 ? "nothing used" : `${formatQuantity(saved.value)} ${saved.unit}`} · {facility.name}, {month}</p>
         {saved.estimated ? <EstimatedBadge /> : null}
         <EmissionValue value={saved.tonnes} decimals={2} size="lg" basis={`${progress.done} of ${progress.total} sources submitted for ${month}`} />
         <div className={styles.doneActions}>
@@ -225,9 +238,9 @@ function assetOption(s: Source): AssetOption {
   const v = s.current;
   return {
     value: s.id, name: s.name, code: s.code,
-    detail: v ? `${v.nothingUsed ? "Nothing used" : `${formatAmount(v.value, 0)} ${v.unit}`} this month` : s.lastMonth ? `Last month ${formatAmount(s.lastMonth, 0)} ${s.lastUnit ?? s.unit}` : "No data yet",
+    detail: v ? `${v.nothingUsed ? "Nothing used" : `${formatQuantity(v.value)} ${v.unit}`} this month` : s.lastMonth ? `Last month ${formatQuantity(s.lastMonth)} ${s.lastUnit ?? s.unit}` : "No data yet",
     status: v ? (v.basis === "estimated" ? "estimated" : "submitted") : "missing",
-    ...(s.asset ? kindPicture(s.asset.kind) : { src: s.type.image }),
+    ...(s.asset ? kindPicture(s.asset.kind) : activityPicture(s.activityTypeId)),
   };
 }
 
@@ -316,7 +329,7 @@ function AmountStep({ source, facility, month, onBack, onSaved, nextMissingName 
             <span className={styles.amountUnit}>{unit}</span>
           </div>
           <div className={styles.compare}>
-            <span>Last month</span><b className="num">{source.lastMonth ? `${formatAmount(source.lastMonth, 0)} ${source.lastUnit ?? source.unit}` : "—"}</b>
+            <span>Last month</span><b className="num">{source.lastMonth ? `${formatQuantity(source.lastMonth)} ${source.lastUnit ?? source.unit}` : "—"}</b>
             {change !== null ? <span className={styles.change} data-unusual={unusual || undefined}>{change >= 0 ? "+" : ""}{change}%</span> : null}
           </div>
         </div>
@@ -329,10 +342,10 @@ function AmountStep({ source, facility, month, onBack, onSaved, nextMissingName 
         {unusual && valid && change !== null ? <p className={styles.warn}>That&rsquo;s {formatAmount(ratio, 1)}× last month. Check the unit is {unit}. You can still save.</p> : null}
         <div className={styles.calc}>
           <div><span className={styles.calcLabel}>Emissions</span><EmissionValue value={valid ? (q * factor) / 1000 : null} decimals={2} size="md" /></div>
-          <p className="num">{valid ? formatAmount(q, 0) : "—"} {unit} × {factor} kgCO₂e per {unit} ÷ 1,000 · {source.factorSet ?? "demo factor set"}</p>
+          <p className="num">{valid ? formatQuantity(q) : "—"} {unit} × {factor} kgCO₂e per {unit} ÷ 1,000 · {source.factorSet ?? "demo factor set"}</p>
         </div>
         {editing ? <Textarea label="Why did it change?" placeholder="Corrected after the invoice arrived" value={reason} onChange={e => { setReason(e.target.value); setError(undefined); }}
-          description={`Was ${existing.nothingUsed ? "nothing used" : `${formatAmount(existing.value, 0)} ${existing.unit}`}${replacingEstimate ? " (estimated)" : ""}. The old value stays in the history.`} /> : null}
+          description={`Was ${existing.nothingUsed ? "nothing used" : `${formatQuantity(existing.value)} ${existing.unit}`}${replacingEstimate ? " (estimated)" : ""}. The old value stays in the history.`} /> : null}
         <Textarea label="Note (optional)" placeholder="Invoice number, reading date…" value={note} onChange={e => setNote(e.target.value)} />
       </div>
       <div className={styles.amountCol}>

@@ -22,9 +22,9 @@ defend, and reuses the same approved data across reports. The public promise on 
 | Stage | Status |
 | --- | --- |
 | V1 · User hierarchy | Requirements done. A throwaway prototype exists in this repo (`index.html`, `js/`, `css/`). **We are not building on it.** It is reference for the rules only. |
-| V1 · Core GHG features | Scope 1 and 2 measurement, data collection, inventory, reports. Partly sketched in the original prototype; to be designed properly. |
+| V1 · Core GHG features | Scope 1 and 2 measurement, data collection, inventory, reports. Partly sketched in the original prototype; to be designed properly. **Prototype (30 Nov 2026): Scope 3 added for four categories, Needs PO** (see §7). |
 | V2 · Organisation branding | Logo, colours, display name and email sender per organisation. Not started. |
-| Later (promised on the landing page) | Scope 3, multi-framework reports (GRI, IFRS S1/S2, SASB, TCFD), AI assistance, ratings readiness, Arabic. |
+| Later (promised on the landing page) | The rest of Scope 3, multi-framework reports (GRI, IFRS S1/S2, SASB, TCFD), AI assistance, ratings readiness, Arabic. |
 
 We are starting the application **from scratch**: new information architecture, new flows, new visual design,
 built with the Arc UI library (see DESIGN.md). Phase 1 is ideation.
@@ -36,7 +36,7 @@ Five roles. One role per person. Only the Org Admin creates users and facilities
 | Role | Who they are in real life | How often they use it | What they need from SA Nest |
 | --- | --- | --- | --- |
 | **Platform Admin** | SA-NEST staff | Occasionally | See every customer organisation's plan, usage and status. Set plans, invite the first Org Admin, handle upgrade requests. **Never sees an organisation's data.** |
-| **Org Admin** | Sustainability lead, ESG manager, or an outside consultant running several client organisations | Daily during setup and month-end, weekly otherwise | Set up the organisation, facilities and people. Keep data complete. Enter data anywhere. Close periods. Produce reports. Can do anything the other organisation roles can. |
+| **Org Admin** | Sustainability lead, ESG manager, or an outside consultant running several client organisations | Daily during setup and month-end, weekly otherwise | Set up the organisation, facilities and people. Keep data complete by assigning Engineers. Close periods. Produce reports. Can do anything the other organisation roles can, **except enter data** (only Engineers do, **Needs PO**, 30 Nov 2026). |
 | **CXO** | CEO, CFO, CSO, board-facing executive | Monthly or before a board or disclosure deadline | The headline footprint, the trend, how complete and trustworthy the numbers are, and the report to download. Read-only. |
 | **Manager** | Facility or operations manager | Weekly, more at month-end | Know which of their facilities are missing data this period and which Engineers are behind. Read-only on data. |
 | **Engineer** | Site engineer, technician, facilities or utilities staff | Monthly, often on site | Know exactly what to submit this month, submit it quickly (type it, or upload a spreadsheet), attach evidence, and be done. |
@@ -45,6 +45,12 @@ Five roles. One role per person. Only the Org Admin creates users and facilities
 One Org Admin can create and run several organisations (each with its own plan, facilities and people). This is
 the consultant use case: the original prototype called it the "consultant console". Everyone else belongs to
 exactly one organisation.
+
+**Organisations tab (prototype, 30 Nov 2026, Needs PO):** the Org Admin's Facilities tab becomes **Organisations**:
+the list of organisations they run, **All organisations** (every organisation's data consolidated), and each
+organisation's own facilities. The Org Admin adds organisations (**up to 10**) and facilities inside each one (**up to
+10 per organisation**). The organisation chosen there, or in the top-bar switcher, is what Home, Emissions, Reports
+and Settings show; All organisations consolidates them.
 
 ### The structure, using the document's example
 ```
@@ -71,26 +77,30 @@ Platform Admin (SA-NEST)
 | View plan and usage | ✓ | ✓ | ✓ | — | — |
 | Edit organisation settings | — | ✓ | — | — | — |
 | Add, edit or archive facilities | — | ✓ | — | — | — |
-| Add, edit or archive assets (vehicles, equipment, meters) **Needs PO** | — | ✓ | — | — | — |
+| Add assets (vehicles, equipment, meters) **Needs PO** | — | ✓ | — | — | Own |
+| Archive assets; mark a category not applicable **Needs PO** | — | ✓ | — | — | — |
 | Invite the first Org Admin | ✓ | — | — | — | — |
 | Invite Org Admins, CXOs, Managers and Engineers | — | ✓ | — | — | — |
 | Assign Managers / Engineers to facilities | — | ✓ | — | — | — |
 | Change a role; deactivate or reactivate a user | — | ✓ | — | — | — |
 | View the people list | — | ✓ | ✓ | Own | — |
-| Upload or enter activity data | — | ✓ | — | — | Own |
+| Upload or enter activity data **Needs PO** (was ✓ for the Org Admin) | — | — | — | — | Own |
 | View data and dashboards | — | ✓ | ✓ | Own | Own |
 | View every Manager's stats | — | ✓ | ✓ | — | — |
 | View and download organisation reports | — | ✓ | ✓ | — | — |
 
 - A Manager's "own" people are their direct reports plus Engineers and Managers at their facilities.
 - Organisation-level emission sources (not tied to a facility, e.g. a central vehicle fleet) are visible and editable only by ✓ roles.
-  The **vehicle fleet belongs to the organisation** ("Organisation-wide"), not to a facility: the Org Admin enters its data, the CXO sees it read-only, Managers and Engineers don't see it. **Needs PO**
-- Assets are added **inside the Scope 1 and 2 flow** (pick an existing one, or add a new one on the spot), never in a separate setup step. Only the Org Admin can add one; everyone else picks from what's there and is told to ask their Org Admin. **Needs PO**
+  The **vehicle fleet belongs to the organisation** ("Organisation-wide"), not to a facility: the CXO sees it read-only, Managers and Engineers don't see it. **Needs PO**
+  **Open (30 Nov 2026):** now that only Engineers enter data, nobody can enter Organisation-wide data (fleet, business travel), and facilities with no Engineer can't collect data. Options: let the Org Admin assign Engineers to Organisation-wide, or keep an exception for it.
+- Assets are added **inside the Scope 1 and 2 flow** (pick an existing one, or add a new one on the spot), never in a separate setup step. The Org Admin, and Engineers at their own facilities, can add one (Engineers know what's on site); Managers and CXOs pick from what's there. Archiving and "not applicable" stay with the Org Admin. Organisation-wide assets (the fleet) stay Org Admin only. **Needs PO** (changed 30 Nov 2026 at the designer's request)
 - Report scope: a facility report covers one facility; an organisation report covers all facilities in the organisation.
 
 ## 5. Business rules (must be kept unless the product owner changes them)
 
 ### Plans and limits
+- **Needs PO:** the prototype limits an Org Admin to 10 organisations and 10 facilities per organisation, in place of
+  the plan's facility count below. How this fits with each organisation's plan tier is open.
 - A **plan** is a named tier (set by SA-NEST) with limits for: facilities, Org Admins, CXOs, Managers (counted once
   per organisation), Engineers **per facility**, plus a start and end date. The Platform Admin can override any limit
   for one organisation.
@@ -176,7 +186,7 @@ The proposed end-to-end journeys for the new design are in [IDEATION.md](IDEATIO
 | tCO₂e | Tonnes of CO₂ equivalent. Emissions = quantity × factor ÷ 1000. |
 | Scope 1 | Direct emissions: stationary combustion, mobile combustion, fugitive (refrigerants), process. |
 | Scope 2 | Purchased energy: electricity, cooling, heat, steam. Reported location-based, optionally also market-based. |
-| Scope 3 | Value-chain emissions. Not in V1. |
+| Scope 3 | Value-chain emissions caused by the organisation's activity but outside its walls. **Prototype, Needs PO:** four categories, reported monthly like Scope 1 and 2 (see below). |
 | Period | A reporting month (`YYYY-MM`). Can be closed (read-only) and reopened by the Org Admin. |
 | Inventory | The calculated footprint for a period and scope of locations. |
 | Report snapshot | A saved, dated copy of an inventory for an organisation or facility. |
@@ -189,6 +199,17 @@ The proposed end-to-end journeys for the new design are in [IDEATION.md](IDEATIO
   Fugitive emissions (R-410A, R-134a) · Process emissions (directly measured CO₂)
 - **Scope 2**: Purchased electricity (with a market-based factor) · Purchased cooling (district cooling, common in
   Qatar) · Purchased heat · Purchased steam
+- **Scope 3 (prototype, Needs PO)**: four GHG Protocol categories that suit hotels and clinics and can be collected
+  monthly, through the same register → monthly record flow:
+  - Cat 1 Purchased goods and services: **water supply** (m³, from the water meter) and **purchases** (spend in QAR,
+    per supplier group: food and drink, goods, services; spend-based factors)
+  - Cat 5 **Waste** generated in operations (tonnes per waste contract; the factor follows the treatment: landfill,
+    recycling, compost, incineration)
+  - Cat 6 **Business travel** (flights, passenger-km from the travel agency; usually Organisation-wide)
+  Suppliers and contracts are a fourth register next to vehicles, equipment and meters. Totals include Scope 3, and
+  every screen also shows each scope on its own. Scope 3 factors in the prototype are demo values like the rest.
+  Open: which further categories (commuting, fuel- and energy-related, upstream transport), and whether totals
+  shown to CXOs should lead with Scope 1 + 2.
 
 Factor values in the old prototype are **invented demo values**, not verified Qatar factors.
 

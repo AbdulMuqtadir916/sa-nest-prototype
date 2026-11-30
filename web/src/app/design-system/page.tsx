@@ -15,7 +15,7 @@ import styles from "./ds.module.css";
 
 const NAV = [
   { group: "Foundations", items: [["principles", "Principles"], ["colour", "Colour"], ["typography", "Typography"], ["spacing", "Spacing"], ["radius", "Radius"], ["elevation", "Elevation"], ["glass", "Glass"], ["icons", "Icons"], ["motion", "Motion"]] },
-  { group: "Components", items: [["buttons", "Buttons"], ["status", "Status and scope"], ["forms", "Form fields"], ["selection", "Selection"], ["navigation", "Navigation"], ["data", "Data display"], ["charts", "Charts"], ["progress", "Progress and limits"], ["feedback", "Feedback"], ["overlays", "Overlays"], ["layout", "Layout"], ["scope-blocks", "Scope 1 and 2 blocks"]] },
+  { group: "Components", items: [["buttons", "Buttons"], ["status", "Status and scope"], ["forms", "Form fields"], ["selection", "Selection"], ["navigation", "Navigation"], ["data", "Data display"], ["charts", "Charts"], ["progress", "Progress and limits"], ["feedback", "Feedback"], ["overlays", "Overlays"], ["layout", "Layout"], ["scope-blocks", "Scope blocks"]] },
   { group: "Patterns", items: [["missing", "Missing is not zero"], ["numbers", "Numbers and units"], ["blocked", "Blocked, not broken"], ["writing", "Writing"]] },
 ];
 

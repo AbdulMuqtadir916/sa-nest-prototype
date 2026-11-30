@@ -91,11 +91,15 @@ SETTINGS (separate page, its own left menu, "Back to app")
 | | Org Admin | CXO | Manager | Engineer |
 | --- | --- | --- | --- | --- |
 | Hero title | Greeting + organisation | Greeting + organisation | Greeting, or facility name if one facility | **Facility name** (picker only if 2+ facilities) |
-| Tabs | Home · Facilities · Emissions · Reports | Home · Facilities · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Data collection** · Overview · History |
-| Facility view | All facilities, can edit and add data | All, read-only | Own, read-only | Own, adds data |
+| Tabs | Home · **Organisations** · Emissions · Reports | Home · Facilities · Emissions · Reports | Home · Facilities · Emissions (own facilities) | **Data collection** · Overview · History · Reports |
+| Facility view | All facilities, view only: only Engineers add data (**Needs PO**) | All, read-only | Own, read-only | Own, adds data |
 | Settings ⚙ | Everything | Plan and usage, People (read-only) | Hidden | Hidden |
 
-Engineer tabs: **Data collection** (this month's checklist, the default) · **Overview** (facility KPIs) · **History** (everything they've entered).
+Org Admin **Organisations** tab (**Needs PO**): the organisations they run (up to 10) and **All organisations**
+(consolidated); open one to see and add its facilities (up to 10 each), then a facility as before. The top-bar
+switcher picks the same organisation, and Home, Emissions, Reports and Settings follow it.
+
+Engineer tabs: **Data collection** (this month's checklist, the default) · **Overview** (facility KPIs) · **History** (everything they've entered) · **Reports** (this facility's months and saved facility reports, read-only; never organisation reports. **Needs PO**).
 
 **Built (28 Nov 2026):** `web/` has a sign-in screen with one-click demo roles and each role's shell and Home:
 Platform Admin (Sara), Org Admin (Omar), CXO (Layla), Manager (Ahmed), Engineer with two facilities (Yusuf, facility
@@ -150,7 +154,7 @@ or invoice → **Save and next** → done state. No more than 2 taps from openin
 | --- | --- |
 | Does Emissions stay a tab, or is Home enough for organisation-level numbers? | Keep it: Home answers "what needs me", Emissions answers "how are we doing" |
 | Facilities tab: cards or a table? | Cards up to ~12 facilities, a table above that (with a toggle) |
-| Where are assets set up? | Inside the Add flow (Org Admin), or Facility › Assets. Never a separate setup step |
+| Where are assets set up? | Inside the Add flow (Org Admin, and Engineers at their own facilities: **Needs PO**), or Facility › Assets. Never a separate setup step |
 | Default tab when an Org Admin signs in | Home |
 | Is the period selector in the hero or the sticky bar? | Both: full in the hero, compact in the sticky bar |
 
@@ -193,7 +197,7 @@ Things the requirements or the old prototype didn't place anywhere:
 
 | Not in V1 | Where it would go later |
 | --- | --- |
-| Scope 3 | A third section on the facility Data tab and in Emissions |
+| Scope 3 | **Built (prototype, Needs PO):** a third scope in the Data collection switch, the Add flow, Emissions (filter and tile), Home, facility Overview, History, Reports and CSV |
 | Framework reports (GRI, IFRS S2, CDP…) | Inside Reports |
 | Targets and reduction actions | A new "Targets" item in the sidebar |
 | AI assistant | Contextual (facility Data, import, Emissions), not a nav item |

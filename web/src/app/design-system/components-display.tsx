@@ -69,7 +69,7 @@ export function ComponentsDisplay() {
         <div className={styles.stack}><CompletenessMeter submitted={8} total={10} label="Doha Hotel" /><CompletenessMeter submitted={6} total={6} label="Lusail Hotel" /><CompletenessMeter submitted={1} total={6} label="Al Wakrah Hotel" /></div>
       </Demo>
       <Demo name="ScopeSplit" source="sa-nest" importName="ScopeSplit">
-        <div className={styles.stack}><ScopeSplit scope1={24} scope2={76} /><Caption>Scope 1 24% · Scope 2 76%</Caption></div>
+        <div className={styles.stack}><ScopeSplit scope1={14} scope2={56} scope3={30} /><Caption>Scope 1 14% · Scope 2 56% · Scope 3 30%</Caption></div>
       </Demo>
       <Demo name="DataTable" source="arc" importName="DataTable, FilterToolbar" wide notes={{ do: ["Sortable columns for what people compare", "Filter toolbar above long tables"] }}>
         <FilterToolbar filters={filters} onRemove={id => setFilters(f => f.filter(x => x.id !== id))} onClearAll={() => setFilters([])} addFilter={{ fields: [{ id: "status", label: "Status", options: ["Submitted", "Missing", "Not applicable"] }, { id: "facility", label: "Facility", options: facilities.map(f => f.name) }], onAdd: chip => setFilters(f => [...f.filter(x => x.id !== chip.id), chip]) }} />
@@ -86,7 +86,7 @@ export function ComponentsDisplay() {
       </Demo>
     </DocSection>
 
-    <DocSection id="charts" title="Charts" lead="Scope 1 purple, Scope 2 green. An incomplete month is outlined and faded, never drawn as a drop. Every chart has a text alternative.">
+    <DocSection id="charts" title="Charts" lead="Scope 1 purple, Scope 2 green, Scope 3 cyan. An incomplete month is outlined and faded, never drawn as a drop. Every chart has a text alternative.">
       <Demo name="StackedBarChart" source="sa-nest" importName="StackedBarChart" wide notes={{ do: ["Monthly emissions by scope"], dont: ["Showing a partial month as if it were complete"] }}>
         <StackedBarChart data={orgMonthly} />
       </Demo>
@@ -153,7 +153,7 @@ export function ComponentsDisplay() {
           </DrawerContent>
         </Drawer>
       </Demo>
-      <Demo name="FullViewModal" source="sa-nest" importName="FullViewModal" notes={{ do: ["Focused multi-step tasks: adding or importing Scope 1 and 2 data", "Put the context (facility, steps) in the aside"], dont: ["Short confirmations: use Dialog"] }}>
+      <Demo name="FullViewModal" source="sa-nest" importName="FullViewModal" notes={{ do: ["Focused multi-step tasks: adding or importing Scope 1, 2 and 3 data", "Put the context (facility, steps) in the aside"], dont: ["Short confirmations: use Dialog"] }}>
         <Row><Button variant="primary" onClick={() => setFullView(true)}>Open full view</Button></Row>
         <FullViewModal open={fullView} onOpenChange={setFullView} title="Add Scope 1 data" description="Doha Hotel · Diplomatic Area, West Bay, Doha, Qatar · November 2026" aside={<p className={styles.popoverText}>Facility and steps go here.</p>}>
           <p className={styles.popoverText}>The current step goes here.</p>

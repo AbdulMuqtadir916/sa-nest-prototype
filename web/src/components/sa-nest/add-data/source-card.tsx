@@ -4,14 +4,14 @@
  * SourceCard: one emission source (an asset and what it uses), recognisable at a glance by its picture, with its
  * status this month. The whole card is the button. Not-applicable sources are shown, muted, with their reason.
  */
-import { PictureTile, StatusBadge, formatAmount } from "@/components/ui";
-import { activityTypes } from "@/mock";
+import { PictureTile, StatusBadge, formatAmount, formatQuantity } from "@/components/ui";
+import { activityPicture } from "./activity-picture";
 import { tonnesOf, type Source } from "@/lib/sources";
 import type { ActivityTypeId } from "@/types/domain";
 import styles from "./add-data.module.css";
 
 export function SourceImage({ kind, size = 72, muted = false }: { kind: ActivityTypeId; size?: number; muted?: boolean }) {
-  return <PictureTile src={activityTypes[kind].image} size={size} muted={muted} />;
+  return <PictureTile {...activityPicture(kind)} size={size} muted={muted} />;
 }
 
 export function SourceCard({ source, onSelect, compact = false }: { source: Source; onSelect?: () => void; compact?: boolean }) {
@@ -21,8 +21,8 @@ export function SourceCard({ source, onSelect, compact = false }: { source: Sour
   const detail = na
     ? source.notApplicable
     : v
-      ? v.nothingUsed || v.value === 0 ? "Nothing used this month" : `${formatAmount(v.value, 0)} ${v.unit} · ${formatAmount(tonnesOf(source), 2)} tCO₂e`
-      : `Last month ${formatAmount(source.lastMonth, 0)} ${source.unit}`;
+      ? v.nothingUsed || v.value === 0 ? "Nothing used this month" : `${formatQuantity(v.value)} ${v.unit} · ${formatAmount(tonnesOf(source), 2)} tCO₂e`
+      : `Last month ${formatQuantity(source.lastMonth)} ${source.unit}`;
   const label = `${source.name}. ${source.type.category}. ${status === "missing" ? "Missing, add data" : status === "submitted" ? "Submitted, edit" : "Not applicable"}`;
 
   return <button type="button" className={styles.card} data-state={status} data-compact={compact || undefined} disabled={na || !onSelect} onClick={onSelect} aria-label={label}>

@@ -1,7 +1,7 @@
 "use client";
 
 /*
- * Import Scope 1 or Scope 2 data from a spreadsheet, in a full-view modal (specs/add-data-flow.md §Import, v2).
+ * Import Scope 1, 2 or 3 data from a spreadsheet, in a full-view modal (specs/add-data-flow.md §Import, v2).
  *   1 Template   one row per asset: activity, asset ID, name, plate / ID, unit (vehicles: L or km), month (real CSV)
  *   2 Upload     the filled file (or a sample file in the prototype)
  *   3 Review     every row: ready · skipped (already submitted: edit it instead, so the change has a reason) ·
@@ -12,14 +12,14 @@
  */
 import { useMemo, useState } from "react";
 import { ArrowLeft, CircleCheck, Download, FileSpreadsheet, Plus } from "lucide-react";
-import { Badge, Button, EmissionValue, FileDropzone, FullViewModal, ScopeTag, Stepper, formatAmount } from "@/components/ui";
+import { Badge, Button, EmissionValue, FileDropzone, FullViewModal, ScopeTag, Stepper, formatAmount, formatQuantity } from "@/components/ui";
 import { activityTypes } from "@/mock";
 import { useAssets } from "@/lib/assets";
 import { saveRecord } from "@/lib/records";
 import { can } from "@/lib/roles";
 import { factorFor, periodFor, progressOf, useSources, type Source } from "@/lib/sources";
 import type { ActivityTypeId, Facility, Scope, User } from "@/types/domain";
-import { SCOPE_TITLE } from "./add-data-flow";
+import { SCOPE_TITLE } from "./activity-picture";
 import { FacilityContext, locationOf } from "./facility-context";
 import { NewAssetForm } from "./new-asset-form";
 import { SourceImage } from "./source-card";
@@ -161,7 +161,7 @@ export function ImportFlow({ open, onOpenChange, facility, scope, month, user }:
               <SourceImage kind={r.activityTypeId} size={36} />
               <span className={styles.reviewMain}>
                 <b>{r.name}{r.code ? <span className={styles.reviewCode}> · {r.code}</span> : null}</b>
-                <small className="num">{activityTypes[r.activityTypeId].label} · {formatAmount(r.value, 0)} {r.unit}{r.state === "ready" ? ` · ${formatAmount(tonnesOfRow(r), 2)} tCO₂e` : ""}</small>
+                <small className="num">{activityTypes[r.activityTypeId].label} · {formatQuantity(r.value)} {r.unit}{r.state === "ready" ? ` · ${formatAmount(tonnesOfRow(r), 2)} tCO₂e` : ""}</small>
                 {r.message ? <small>{r.message}</small> : null}
               </span>
               {badge(r.state)}

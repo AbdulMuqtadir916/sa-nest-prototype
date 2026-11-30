@@ -1,6 +1,6 @@
 /*
  * PictureTile: the square that makes a source, asset or type recognisable at a glance.
- * Either a picture (NVIDIA SimReady render) or, where there's no render yet, a Lucide icon on the same tile.
+ * Either a picture (3D render) or, where there's no render yet, a Lucide icon on the same tile.
  */
 import Image from "next/image";
 import styles from "./assets.module.css";

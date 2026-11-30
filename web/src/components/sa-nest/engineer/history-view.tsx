@@ -1,13 +1,13 @@
 "use client";
 
 /*
- * History (Engineer tab, IA.md §3): everything recorded at this facility, month by month, both scopes.
+ * History (Engineer tab, IA.md §3): everything recorded at this facility, month by month, every scope.
  * Filters: months, scope, asset, "Only what I entered". Every row opens the record with all its versions;
  * the open month can be edited (a new version with a reason, the old one kept). Closed months are read-only.
  */
 import { useState } from "react";
 import { FileText, History } from "lucide-react";
-import { Button, DataTable, EstimatedBadge, Select, StatusBadge, Switch, formatAmount, type DataColumn } from "@/components/ui";
+import { Button, DataTable, EstimatedBadge, Select, StatusBadge, Switch, formatAmount, formatQuantity, type DataColumn } from "@/components/ui";
 import { activityTypes, periodLabel } from "@/mock";
 import { usePeriods } from "@/lib/periods";
 import { currentVersion, useRecords } from "@/lib/records";
@@ -56,7 +56,7 @@ export function HistoryView({ facility, user, month, canAdd }: { facility: Facil
   const columns: DataColumn<Row>[] = [
     { key: "periodId", label: "Month", sortable: true, render: (_, r) => r.period },
     { key: "source", label: "Asset", render: (_, r) => <span className={styles.cellSource}><SourceImage kind={r.source.activityTypeId} size={32} /><span><b>{r.source.name}</b><small>{[r.source.code, `Scope ${r.scope}`, r.source.archived ? "Archived" : undefined].filter(Boolean).join(" · ")}</small></span></span> },
-    { key: "value", label: "Amount", sortable: true, numeric: true, render: (_, r) => <span className="num">{r.nothingUsed || r.value === 0 ? "Nothing used" : `${formatAmount(r.value, 0)} ${r.unit}`}</span> },
+    { key: "value", label: "Amount", sortable: true, numeric: true, render: (_, r) => <span className="num">{r.nothingUsed || r.value === 0 ? "Nothing used" : `${formatQuantity(r.value)} ${r.unit}`}</span> },
     { key: "tonnes", label: "tCO₂e", sortable: true, numeric: true, render: v => <span className="num">{formatAmount(v as number, 2)}</span> },
     { key: "enteredBy", label: "Entered by", render: (_, r) => <span className={styles.cellStack}>{r.enteredBy}<small>{r.on}</small></span> },
     { key: "evidence", label: "Evidence", render: v => v ? <span className={styles.evidence}><FileText size={13} aria-hidden="true" />{String(v)}</span> : <span className={styles.noEvidence}>None</span> },
@@ -77,7 +77,7 @@ export function HistoryView({ facility, user, month, canAdd }: { facility: Facil
       <div><h3>{rows.length} {rows.length === 1 ? "record" : "records"}</h3><span>{totals.months} {totals.months === 1 ? "month" : "months"} · {formatAmount(totals.tonnes, 1)} tCO₂e</span></div>
       <div className={styles.filters}>
         <div className={styles.filterSm}><Select label="Months" value={span} onValueChange={setSpan} options={[{ value: "3", label: "Last 3 months" }, { value: "12", label: "Last 12 months" }, { value: "all", label: "All months" }]} /></div>
-        <div className={styles.filterSm}><Select label="Scope" value={scope} onValueChange={setScope} options={[{ value: "all", label: "Scope 1 and 2" }, { value: "1", label: "Scope 1" }, { value: "2", label: "Scope 2" }]} /></div>
+        <div className={styles.filterSm}><Select label="Scope" value={scope} onValueChange={setScope} options={[{ value: "all", label: "All scopes" }, { value: "1", label: "Scope 1" }, { value: "2", label: "Scope 2" }, { value: "3", label: "Scope 3" }]} /></div>
         <div className={styles.filter}><Select label="Asset" value={asset} onValueChange={setAsset} options={assetOptions} /></div>
         <Switch label="Only what I entered" checked={onlyMine} onCheckedChange={setOnlyMine} />
       </div>

@@ -162,7 +162,7 @@ Never use colour alone; always pair it with a label or icon.
 | Scope 1 | Purple 600 | Charts, scope tags |
 | Scope 2 (location-based) | Green 500 `#16A578` | Charts, scope tags |
 | Scope 2 (market-based) | Green 300, dashed | Alternative line |
-| Scope 3 (later) | Cyan `#48BBD6` | Reserved |
+| Scope 3 | Cyan `#48BBD6` | Value chain (prototype): charts, split bar, scope tag |
 | Complete / submitted / active | Success | Badge, progress |
 | Missing / near limit / expiring | Warning | Badge, meter |
 | Not applicable | Neutral, muted | Badge with reason on hover |
@@ -369,7 +369,7 @@ example is the real component and every colour is read from the token file.
 - **Layout:** Panel
 
 ### Source pictures
-Activity types are shown with 3D renders from NVIDIA SimReady Assets (CC BY 4.0) on the light `PictureTile`; vehicle
+Activity types are shown with 3D renders on the light `PictureTile` (licence and credits in `web/public/images/sources/CREDITS.md`, not shown in the app); Scope 3 activities use Lucide icons; vehicle
 and equipment kinds use Lucide icons on the same tile until matching renders exist (`asset-picture.tsx`).
 Main-tab icons are Lucide outlines with a soft fill of the text colour (stronger and purple on the current tab). The credit appears in the source picker;
 the list and file names are in `web/public/images/sources/CREDITS.md`. Flow: `specs/add-data-flow.md`.
